@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Sonidos · AZMEYN</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+  @font-face { font-family: "Montserrat"; font-weight: 800; font-display: swap; src: url(fonts/montserrat-latin-800-normal.woff2) format("woff2"); }
+  @font-face { font-family: "Inter"; font-weight: 400; font-display: swap; src: url(fonts/inter-latin-400-normal.woff2) format("woff2"); }
+  @font-face { font-family: "Inter"; font-weight: 500 900; font-display: swap; src: url(fonts/inter-latin-700-normal.woff2) format("woff2"); }
+  :root { --fg: #F3F1EC; --muted: #A3A8AE; --accent: #FF3D81; --line: rgba(255, 255, 255, 0.12); }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #121416; color: var(--fg); font: 400 16px/1.5 "Inter", system-ui, sans-serif; padding: 20px 16px 40px; }
+  main { max-width: 900px; margin: 0 auto; }
+  .marca { display: inline-flex; align-items: center; gap: 10px; color: var(--fg); text-decoration: none; font: 800 20px/1 "Montserrat", sans-serif; letter-spacing: 0.02em; }
+  .marca img { width: 34px; height: 34px; }
+  h1 { font: 800 34px/1.1 "Montserrat", sans-serif; margin-top: 26px; }
+  p { color: var(--muted); margin-top: 8px; }
+  p b { color: var(--fg); }
+  ol { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 22px; }
+  button { width: 100%; height: 100%; display: grid; grid-template-columns: 44px minmax(0, 1fr) 14px; align-items: center; gap: 10px; text-align: left; font: 700 15px/1.25 "Inter", sans-serif; color: var(--fg); background: #1C1F23; border: 1px solid var(--line); border-radius: 10px; padding: 12px; cursor: pointer; }
+  button:hover, button:focus-visible { border-color: var(--accent); }
+  button b { font: 800 24px/1 "Montserrat", sans-serif; color: var(--accent); text-align: center; font-variant-numeric: tabular-nums; }
+  button i { width: 0; height: 0; border-left: 11px solid var(--muted); border-top: 7px solid transparent; border-bottom: 7px solid transparent; }
+  button.suena { background: var(--accent); border-color: var(--accent); color: #14080d; }
+  button.suena b { color: #14080d; }
+  button.suena i { width: 12px; height: 12px; border: 0; background: #14080d; border-radius: 2px; }
+  @media (max-width: 760px) { ol { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 420px) { button { grid-template-columns: 32px minmax(0, 1fr); gap: 8px; padding: 11px 9px; font-size: 14px; } button b { font-size: 20px; } button i { display: none; } }
+</style>
+</head>
+<body>
+<main>
+  <a class="marca" href="/"><img src="logo-azmeyn.svg" alt="" width="34" height="34">AZMEYN</a>
+  <h1>Sonidos</h1>
+  <p>Canjeá <b>«Sonido»</b> en Twitch y escribí el número. Tocá uno para escucharlo.</p>
+  <ol id="lista"></ol>
+</main>
+<script>
+  /* Mismo orden que Overlays/Sonidos/widget.js: el número es lo que se escribe en el canje */
+  var SONIDOS = [["FAAAH","faaah"],["Love meee","love-meee"],["Noooo","noooo"],["No rendís","no-rendis"],["Qué mandan chicos","que-mandan-chicos"],["Buenardo","buenardo"],["Caño de metal","cano-de-metal"],["Qué bendición","que-bendicion"],["Metal Gear","metal-gear"],["Bruh","bruh"],["Emotional damage","emotional-damage"],["Error de Windows","error-windows"],["Vine boom","vine-boom"],["Get out","get-out"],["Andá pa allá bobo","anda-pa-alla-bobo"],["Basta chicos","basta-chicos"],["Miameee","miameee"],["Trombón triste","trombon-triste"],["Oof","oof"],["Wow","wow"]];
+  var audio = null, activo = null;
+  function parar() { if (audio) { audio.pause(); audio = null; } if (activo) { activo.classList.remove("suena"); activo = null; } }
+  SONIDOS.forEach(function (s, i) {
+    var li = document.createElement("li"), b = document.createElement("button"), n = document.createElement("b"), t = document.createElement("span");
+    b.type = "button";
+    n.textContent = String(i + 1);
+    t.textContent = s[0];
+    b.appendChild(n); b.appendChild(t); b.appendChild(document.createElement("i"));
+    b.addEventListener("click", function () {
+      var era = activo === b;
+      parar();
+      if (era) { return; }
+      audio = new Audio("audios/" + s[1] + ".mp3");
+      audio.volume = 0.7;
+      activo = b;
+      b.classList.add("suena");
+      audio.onended = audio.onerror = parar;
+      audio.play().catch(parar);
+    });
+    li.appendChild(b);
+    document.getElementById("lista").appendChild(li);
+  });
+</script>
+</body>
+</html>
