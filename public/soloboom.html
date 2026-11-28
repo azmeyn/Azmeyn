@@ -1444,6 +1444,17 @@
       .tk td { padding: 8px 2px; }
     }
 </style>
+<style id="sonidos-canjes">
+    /* Sonidos del canje de Twitch: se tocan para escucharlos */
+    #sonidos ol { list-style: none; margin: 22px 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+    #sonidos button { width: 100%; height: 100%; min-height: 48px; display: grid; grid-template-columns: 30px minmax(0, 1fr); align-items: center; gap: 8px; padding: 10px; text-align: left; font: 700 14px/1.25 var(--font-body); color: var(--fg); background: #1C1F23; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; }
+    #sonidos button:hover, #sonidos button:focus-visible { border-color: var(--accent); }
+    #sonidos button b { font: 800 20px/1 var(--font-display); color: var(--accent); text-align: center; font-variant-numeric: tabular-nums; }
+    #sonidos button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+    #sonidos button[aria-pressed="true"] b { color: var(--accent-ink); }
+    @media (max-width: 1100px) { #sonidos ol { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    @media (max-width: 760px) { #sonidos ol { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>
 </head>
 <body>
 
@@ -1637,6 +1648,13 @@
           <div class="chips" id="chips" role="group" aria-label="Filtrar premios por tipo"></div>
           <div class="grid" id="grid"></div>
         </div>
+      </section>
+
+      <!-- SONIDOS: canje de puntos del canal de Twitch (no son los puntos de la tienda) -->
+      <section id="sonidos" aria-labelledby="sonidos-h">
+        <div class="sec-h"><h2 id="sonidos-h">Sonidos</h2></div>
+        <p class="sec-p">Con los puntos del canal de Twitch: canjeá «Sonido» y escribí el número. Tocá uno para escucharlo.</p>
+        <ol id="son-lista"></ol>
       </section>
 
       <!-- SORTEOS -->
@@ -2570,6 +2588,43 @@
     busca.addEventListener("input", pintar);
     boton.addEventListener("click", function () { todos = !todos; pintar(); });
     fetch("/api/tickets-tabla").then(function (r) { if (!r.ok) { throw new Error("http " + r.status); } return r.json(); }).then(recibir).catch(function () {});
+  })();
+  </script>
+  <script id="sonidos-js">
+  /* Mismo orden que Overlays/Sonidos/widget.js y sonidos.html: el número es lo que se escribe en el canje */
+  (function () {
+    var SONIDOS = [["FAAAH","faaah"],["Love meee","love-meee"],["Noooo","noooo"],["No rendís","no-rendis"],["Qué mandan chicos","que-mandan-chicos"],["Buenardo","buenardo"],["Caño de metal","cano-de-metal"],["Qué bendición","que-bendicion"],["Metal Gear","metal-gear"],["Bruh","bruh"],["Emotional damage","emotional-damage"],["Error de Windows","error-windows"],["Vine boom","vine-boom"],["Get out","get-out"],["Andá pa allá bobo","anda-pa-alla-bobo"],["Basta chicos","basta-chicos"],["Miameee","miameee"],["Trombón triste","trombon-triste"],["Oof","oof"],["Wow","wow"]];
+    var lista = document.getElementById("son-lista"), audio = null, activo = null;
+    if (!lista) { return; }
+    function parar() {
+      if (audio) { audio.onended = audio.onerror = null; audio.pause(); audio = null; }
+      if (activo) { activo.setAttribute("aria-pressed", "false"); activo = null; }
+    }
+    SONIDOS.forEach(function (s, i) {
+      var li = document.createElement("li"), b = document.createElement("button"), n = document.createElement("b"), t = document.createElement("span");
+      b.type = "button";
+      b.setAttribute("aria-pressed", "false");
+      n.textContent = String(i + 1);
+      t.textContent = s[0];
+      b.appendChild(n);
+      b.appendChild(t);
+      b.addEventListener("click", function () {
+        var era = activo === b;
+        parar();
+        if (era) { return; }
+        /* El audio se baja recién al tocar: la página no pesa más por esto */
+        var nuevo = new Audio("audios/" + s[1] + ".mp3");
+        audio = nuevo;
+        activo = b;
+        b.setAttribute("aria-pressed", "true");
+        nuevo.volume = 0.7;
+        nuevo.onended = nuevo.onerror = parar;
+        var intento = nuevo.play();
+        if (intento && intento.catch) { intento.catch(function () { if (audio === nuevo) { parar(); } }); }
+      });
+      li.appendChild(b);
+      lista.appendChild(li);
+    });
   })();
   </script>
 </body>
