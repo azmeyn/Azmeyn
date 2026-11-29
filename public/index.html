@@ -1345,6 +1345,8 @@
     .f2 .f2-voy.ancho { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
     .f2 .f2-voy.ancho .f2-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .f2 .f2-voy.ancho .f2-stats div.ancha { grid-column: auto; }
+    @media (max-width: 759px) { .f2 .f2-voy.ancho .f2-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .f2 .f2-voy.ancho .f2-stats div.ancha { grid-column: 1 / -1; } }
+    @media (min-width: 760px) { .f2 .f2-voy.ancho .f2-stats { grid-template-columns: minmax(0, 1.6fr) repeat(2, minmax(0, 1fr)); } }
     .f2.f2-solo { display: block; margin-bottom: 14px; }
     @media (min-width: 760px) {
       .f2 .f2-voy.ancho { grid-template-columns: minmax(200px, auto) minmax(0, 1fr); grid-template-areas: "titulo datos" "cuenta datos" "nota info"; column-gap: 28px; align-items: center; }
@@ -1581,9 +1583,9 @@
               <!-- Torneo: de acá salen las fechas (data-start, data-kickoff, data-end, data-days) -->
               <aside class="f2-card f2-voy ancho" id="soloboom" aria-labelledby="f2-voy-h" data-start="2026-11-30T00:00:00-03:00" data-kickoff="2026-11-30T18:00:00-03:00" data-end="2026-12-20T18:00:00-03:00" data-days="21">
                 <div class="f2-fila"><h2 class="f2-eti" id="f2-voy-h">Cómo voy en el SoloBoom</h2><span class="f2-dia" id="f2-dia"></span></div>
-                <div class="f2-fila f2-ini"><a class="f2-riot" id="f2-riot" target="_blank" rel="noopener noreferrer" hidden></a><span class="f2-cat">Mid Elo</span></div>
+                <div class="f2-fila f2-ini"><a class="f2-riot" id="f2-riot" href="https://www.leagueofgraphs.com/es/summoner/las/TE+LA+SACO-SB6" target="_blank" rel="noopener noreferrer">TE LA SACO#SB6</a><span class="f2-cat">Mid Elo</span></div>
                 <dl class="f2-stats">
-                  <div class="ancha"><dt>Elo</dt><dd id="f2-elo">—</dd></div>
+                  <div class="ancha"><dt>Elo</dt><dd id="f2-elo">Sin clasificar</dd></div>
                   <div><dt>Ganadas</dt><dd id="f2-ganadas">—</dd></div>
                   <div><dt>Perdidas</dt><dd id="f2-perdidas">—</dd></div>
                 </dl>
@@ -1850,7 +1852,7 @@
     a.hidden = false;
     var t = TIERS[c.tier];
     var alto = /^(MASTER|GRANDMASTER|CHALLENGER)$/.test(c.tier);
-    $("f2-elo").textContent = t ? t + (alto || !c.rank ? "" : " " + c.rank) + (typeof c.lp === "number" ? " · " + c.lp + " LP" : "") : "Sin rango";
+    $("f2-elo").textContent = t ? t + (alto || !c.rank ? "" : " " + c.rank) + (typeof c.lp === "number" ? " · " + c.lp + " LP" : "") : "Sin clasificar";
     if (typeof c.wins === "number") { $("f2-ganadas").textContent = c.wins; }
     if (typeof c.losses === "number") { $("f2-perdidas").textContent = c.losses; }
     hayCuenta = true;
