@@ -1465,7 +1465,11 @@
     #contenido-principal > .wrap > .au { margin-top: 18px; }
     @media (min-width: 1100px) { #contenido-principal > .wrap > .au { grid-column: 1 / 3; } }
     @media (max-width: 759px) { .au { grid-template-columns: 42px minmax(0, 1fr); gap: 12px; padding: 14px; } .au h2 { font-size: 17px; } .au-ic { align-self: start; } .au .btn { grid-column: 1 / -1; width: 100%; } }
-  </style>
+      /* Estando en SoloBoom el menú de subsecciones también se despliega (antes lo tapaba la regla de la página actual) */
+    @media (min-width: 960px) {
+      .nav .has-sub:hover .sub, .nav .has-sub:focus-within .sub { display: grid; background: #1C1F23; box-shadow: 0 14px 30px rgba(0, 0, 0, 0.5); }
+    }
+</style>
 </head>
 <body>
 
@@ -1493,6 +1497,7 @@
             <a href="#como">Cómo funciona</a>
             <a href="#tienda">Canjes</a>
             <a href="#sorteos">Sorteos</a>
+            <a href="#sonidos">Sonidos</a>
             <a href="#faq">Preguntas</a>
           </div>
         </div>
@@ -1667,13 +1672,6 @@
         </div>
       </section>
 
-      <!-- SONIDOS: canje de puntos del canal de Twitch (no son los puntos de la tienda) -->
-      <section id="sonidos" aria-labelledby="sonidos-h">
-        <div class="sec-h"><h2 id="sonidos-h">Sonidos</h2></div>
-        <p class="sec-p">Con los puntos del canal de Twitch: canjeá «Sonido» y escribí el número. Tocá uno para escucharlo.</p>
-        <ol id="son-lista"></ol>
-      </section>
-
       <!-- SORTEOS -->
       <section id="sorteos" aria-labelledby="sorteos-h">
         <div class="sec-h"><h2 id="sorteos-h">Sorteos</h2></div>
@@ -1732,6 +1730,13 @@
           <div id="tk-tabla"></div>
           <button type="button" class="btn ghost sm" id="tk-todos" hidden></button>
         </div>
+      </section>
+
+      <!-- SONIDOS: canje de puntos del canal de Twitch (no son los puntos de la tienda) -->
+      <section id="sonidos" aria-labelledby="sonidos-h">
+        <div class="sec-h"><h2 id="sonidos-h">Sonidos</h2></div>
+        <p class="sec-p">Con los puntos del canal de Twitch: canjeá «Sonido» y escribí el número. Tocá uno para escucharlo.</p>
+        <ol id="son-lista"></ol>
       </section>
 
       <!-- PREGUNTAS FRECUENTES (FAQ) -->
@@ -2298,7 +2303,7 @@
   if (logoEl.complete && logoEl.naturalWidth === 0) { logoBad(); }
   var titleOff = document.title;
   /* El nombre de la pestaña sigue a la sección que se está viendo (arriba de todo queda el de la página) */
-  var SECCIONES = { como: "Cómo funciona", tienda: "Canjes", sorteos: "Sorteos", faq: "Preguntas" };
+  var SECCIONES = { como: "Cómo funciona", tienda: "Canjes", sorteos: "Sorteos", sonidos: "Sonidos", faq: "Preguntas" };
   var enVivo = false, seccionVista = null;
   function ponerTitulo() {
     var n = SECCIONES[seccionVista];
