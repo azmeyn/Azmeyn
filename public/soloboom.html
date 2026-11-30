@@ -1484,6 +1484,34 @@
       .nav .grp > .has-sub:last-child .sub { left: auto; right: 0; }
     }
   </style>
+<style id="ranking-puntos">
+  .rk { margin: 0 0 16px; padding: 18px 16px; background: #1C1F23; border: 1px solid var(--line); border-top: 4px solid var(--accent); border-radius: 12px; }
+  .rk h3 { margin: 0; font: 800 20px/1.2 var(--font-display); }
+  .rk-sub, .rk-nada { margin: 6px 0 0; color: var(--muted); font-size: 13.5px; }
+  .rk ol { list-style: none; margin: 12px 0 0; padding: 0; }
+  .rk ol:empty { display: none; }
+  .rk li { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 10px 8px; border-bottom: 1px solid var(--line); font-size: 14.5px; font-variant-numeric: tabular-nums; }
+  .rk li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rk li em { font-style: normal; font-weight: 800; color: var(--accent); }
+  .rk li:nth-child(-n+3) { background: rgba(255, 61, 129, 0.12); }
+  .rk li:nth-child(n+4) { display: none; }
+  .rk.rk-todos li { display: grid; }
+  .rk .btn { width: 100%; margin-top: 12px; justify-content: center; }
+  .rk [hidden], .rk[hidden] { display: none !important; }
+  @media (min-width: 1180px) {
+    #tienda .sec-body:has(> .rk:not([hidden])) { display: grid; grid-template-columns: minmax(0, 1fr) 320px; column-gap: 20px; align-content: start; }
+    #tienda .sec-body:has(> .rk:not([hidden])) > * { grid-column: 1; min-width: 0; }
+    #tienda .sec-body > .rk:not([hidden]) { grid-column: 2; grid-row: 1 / span 3; align-self: start; position: sticky; top: calc(var(--side-h, 69px) + var(--top-h, 0px) + 16px); margin: 0; }
+    #rk li:nth-child(n+4) { display: grid; }
+    #rk .btn { display: none; }
+  }
+  /* En compu chicas las tarjetas quedan más angostas: el botón pasa abajo */
+  @media (min-width: 1180px) and (max-width: 1599px) {
+    #tienda .sec-body:has(> .rk:not([hidden])) .card { grid-template-columns: 120px minmax(0, 1fr) !important; }
+    #tienda .sec-body:has(> .rk:not([hidden])) .card .card-body { grid-template-columns: minmax(0, 1fr) !important; padding-right: 14px; }
+    #tienda .sec-body:has(> .rk:not([hidden])) .card .card-body .btn { grid-column: 1; grid-row: auto; width: 100% !important; min-width: 0 !important; }
+  }
+</style>
 </head>
 <body>
 
@@ -1690,6 +1718,13 @@
             </div>
             <div class="pts-next" id="pts-next" hidden><span id="pts-next-t"></span><div class="pts-bar" aria-hidden="true"><i id="pts-bar-i"></i></div></div>
           </div>
+          <aside class="rk" id="rk" aria-labelledby="rk-h">
+            <h3 id="rk-h">Los que más puntos tienen</h3>
+            <p class="rk-sub">Puntos para canjear, en Twitch.</p>
+            <ol id="rk-lista"></ol>
+            <p class="rk-nada" id="rk-nada" hidden>Todavía no hay puntos. Se suman mirando el directo.</p>
+            <button class="btn ghost sm" type="button" id="rk-mas" aria-expanded="false" hidden>Ver todos</button>
+          </aside>
           <div class="chips" id="chips" role="group" aria-label="Filtrar premios por tipo"></div>
           <div class="grid" id="grid"></div>
         </div>
@@ -2673,5 +2708,42 @@
     });
   })();
   </script>
+<script id="rk-js">
+  /* Ranking de puntos: lista pública de StreamElements (sin clave), cada minuto y solo con la pestaña a la vista */
+  (function () {
+    var DE = "https://api.streamelements.com/kappa/v2/points/60a58088408816f551193505/top?limit=25";
+    var FUERA = ["azmeyn", "nightbot", "streamelements", "botrixoficial", "botrix", "streamlabs", "moobot", "fossabot", "wizebot", "soundalerts", "sery_bot"];
+    var caja = document.getElementById("rk"), lista = document.getElementById("rk-lista"), nada = document.getElementById("rk-nada"), mas = document.getElementById("rk-mas");
+    if (!caja) { return; }
+    function nodo(tipo, texto) { var e = document.createElement(tipo); e.textContent = texto; return e; }
+    window.pintarPuntos = function (d) {
+      var gente = ((d && d.users) || []).filter(function (u) { return u.points > 0 && FUERA.indexOf(String(u.username).toLowerCase()) < 0; }).slice(0, 10);
+      caja.hidden = false;
+      lista.textContent = "";
+      gente.forEach(function (u, i) {
+        var li = document.createElement("li");
+        li.appendChild(nodo("b", (i + 1) + ".º"));
+        li.appendChild(nodo("span", u.username));
+        li.appendChild(nodo("em", Number(u.points).toLocaleString("es-AR")));
+        lista.appendChild(li);
+      });
+      nada.hidden = gente.length > 0;
+      mas.hidden = gente.length <= 3;
+    };
+    mas.addEventListener("click", function () {
+      var abierto = caja.classList.toggle("rk-todos");
+      mas.textContent = abierto ? "Ver menos" : "Ver todos";
+      mas.setAttribute("aria-expanded", String(abierto));
+    });
+    function traer() {
+      if (document.hidden) { return; }
+      fetch(DE).then(function (r) { if (!r.ok) { throw 0; } return r.json(); }).then(window.pintarPuntos)
+        .catch(function () { if (!lista.children.length) { caja.hidden = true; } });
+    }
+    traer();
+    setInterval(traer, 60000);
+    document.addEventListener("visibilitychange", traer);
+  })();
+</script>
 </body>
 </html>
