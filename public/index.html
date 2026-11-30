@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
+  <script>if (location.hash === "#pickem") { location.replace("/pickem"); } window.addEventListener("hashchange", function () { if (location.hash === "#pickem") { location.replace("/pickem"); } });</script>
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>Azmeyn</title>
   <meta name="description" content="Juntá puntos mirando el stream y canjealos por premios.">
@@ -1410,6 +1411,40 @@
     @media (min-width: 1100px) { #contenido-principal > .wrap > .au { grid-column: 1 / 3; } }
     @media (max-width: 759px) { .au { grid-template-columns: 42px minmax(0, 1fr); gap: 12px; padding: 14px; } .au h2 { font-size: 17px; } .au-ic { align-self: start; } .au .btn { grid-column: 1 / -1; width: 100%; } }
   </style>
+  <style id="aurea-inicio">
+    /* Aurea en la primera pantalla, dentro de la columna del directo */
+    .f2-lado > .au { grid-template-columns: 38px minmax(0, 1fr); gap: 10px 12px; padding: 12px 14px; align-items: start; }
+    .f2-lado > .au .au-ic { width: 38px; height: 38px; }
+    .f2-lado > .au h2 { font-size: 15px; }
+    .f2-lado > .au p { margin-top: 4px; font-size: 13px; line-height: 1.4; }
+    .f2-lado > .au .btn { grid-column: 1 / -1; width: 100%; min-height: 40px; }
+    @media (min-width: 760px) and (max-width: 1099px) { .f2-lado > .vods { grid-column: 1 / -1; } }
+    @media (min-width: 1100px) {
+      .f2-lado .vod-row > .vod:nth-child(n+3) { display: none; }
+    }
+    @media (min-width: 1100px) and (min-height: 900px) {
+      .f2-lado .vod-row > .vod:nth-child(3) { display: grid; }
+    }
+    @media (min-width: 1100px) and (max-height: 820px) {
+      .f2-lado > .au { gap: 8px 10px; padding: 10px 12px; }
+      .f2-lado > .au .btn { min-height: 36px; }
+    }
+  </style>
+  <style id="menu-paginas">
+    /* Inicio también tiene subsecciones: en celular se ven estando en Inicio; en compu se despliegan */
+    @media (max-width: 959px) {
+      .nav .has-sub.aqui .sub { display: contents; }
+      /* En celular van después de SoloBoom y Pick'em, para que esos dos se vean de entrada */
+      .nav .has-sub.aqui .sub a { order: 1; }
+      .nav .nav-bottom > a { order: 2; }
+    }
+    @media (min-width: 960px) {
+      .nav .has-sub:hover .sub, .nav .has-sub:focus-within .sub { display: grid; background: #1C1F23; box-shadow: 0 14px 30px rgba(0, 0, 0, 0.5); }
+      .nav .has-sub.aqui:has(.sub a[aria-current="true"]) > a { border-bottom-color: var(--accent) !important; color: var(--fg) !important; }
+      /* El de Pick'em está contra el borde: se abre hacia adentro */
+      .nav .grp > .has-sub:last-child .sub { left: auto; right: 0; }
+    }
+  </style>
 </head>
 <body>
 <a class="skip" href="#contenido-principal">Saltar al contenido</a>
@@ -1429,8 +1464,13 @@
     <a class="live-chip" id="live-chip" href="https://www.twitch.tv/azmeyn" target="_blank" rel="noopener noreferrer" hidden><i aria-hidden="true"></i>En vivo</a>
     <nav class="nav" aria-label="Secciones">
       <div class="grp">
-        <p class="grp-h">Directo</p>
-        <a href="#inicio">Inicio</a>
+        <div class="has-sub aqui">
+          <a href="#inicio">Inicio</a>
+          <div class="sub">
+            <a href="#discord">Discord</a>
+            <a href="#cuentas">Mis cuentas</a>
+          </div>
+        </div>
         <div class="has-sub">
           <a href="soloboom.html">SoloBoom 6</a>
           <div class="sub">
@@ -1441,12 +1481,13 @@
             <a href="soloboom.html#faq">Preguntas</a>
           </div>
         </div>
-      </div>
-      <div class="grp">
-        <p class="grp-h">Comunidad</p>
-        <a href="#pickem">Pick'em</a>
-        <a href="#discord">Discord</a>
-        <a href="#cuentas">Mis cuentas</a>
+        <div class="has-sub">
+          <a href="/pickem">Pick'em</a>
+          <div class="sub">
+            <a href="/pickem">Contestar</a>
+            <a href="/posiciones">Tabla de posiciones</a>
+          </div>
+        </div>
       </div>
       <div class="grp nav-bottom">
         <a href="#contacto">Contacto</a>
@@ -1469,6 +1510,9 @@
             <span class="tag"><span class="t-a">···</span><span class="t-b"></span></span>
           </a>
           <span class="sb-sep" aria-hidden="true"></span>
+          <a class="soc" href="https://discord.gg/wr52zNaXzr" target="_blank" rel="noopener noreferrer" aria-label="Discord" title="Discord">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 12a1 1 0 1 0 0 .01M15 12a1 1 0 1 0 0 .01"/><path d="M7.5 7.5c3.5-1 5.5-1 9 0"/><path d="M7 16.5c3.5 1 6.5 1 10 0"/><path d="M15.5 17c0 1 1.5 3 2 3 1.5 0 2.833-1.667 3.5-3 .667-1.667.5-5.833-1.5-11.5-1.457-1.015-3-1.34-4.5-1.5l-.972 1.923a11.913 11.913 0 0 0-4.053 0L9 4c-1.5.16-3.043.485-4.5 1.5-2 5.667-2.167 9.833-1.5 11.5.667 1.333 2 3 3.5 3 .5 0 2-2 2-3"/></svg>
+          </a>
           <a class="soc" href="https://www.youtube.com/@azmeyn" target="_blank" rel="noopener noreferrer" aria-label="YouTube" title="YouTube">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9l5 3-5 3z"/></svg>
           </a>
@@ -1538,7 +1582,7 @@
                 <li data-hasta="2026-12-14T18:00:00-03:00"><span>Semana 3</span><b>cierra 14/12 18:00</b></li>
                 <li data-hasta="2026-12-14T18:00:00-03:00"><span>Torneo</span><b>cierra 14/12 18:00</b></li>
               </ul>
-              <a class="btn f2-abajo" href="#pickem">Hacer mi pick'em</a>
+              <a class="btn f2-abajo" href="/pickem">Hacer mi pick'em</a>
             </article>
 
             <div class="f2-lado">
@@ -1587,6 +1631,11 @@
                 </div>
               </section>
 
+                <aside class="au" id="aurea" aria-labelledby="aurea-h">
+          <span class="au-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.7a3.5 3.5 0 0 1 0 6.6M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/></svg></span>
+          <div><h2 id="aurea-h">Mi comunidad en Aurea</h2><p>Sumate gratis a mi comunidad de Aurea, jugá desde ahí y entre todos conseguimos premios.</p></div>
+          <a class="btn" href="https://aurea.gg/c/azmeyn" target="_blank" rel="noopener noreferrer">Sumarme</a>
+        </aside>
           <div class="vods" id="vods" aria-busy="true">
             <h3>Últimos directos</h3>
             <div class="vod-row" id="vod-row"><span class="vod sk" aria-hidden="true"><span class="vod-th sk-box"></span><span class="vod-b"><span class="sk-line sk-box"></span><span class="sk-line short sk-box"></span></span></span><span class="vod sk" aria-hidden="true"><span class="vod-th sk-box"></span><span class="vod-b"><span class="sk-line sk-box"></span><span class="sk-line short sk-box"></span></span></span><span class="vod sk" aria-hidden="true"><span class="vod-th sk-box"></span><span class="vod-b"><span class="sk-line sk-box"></span><span class="sk-line short sk-box"></span></span></span><span class="vod sk" aria-hidden="true"><span class="vod-th sk-box"></span><span class="vod-b"><span class="sk-line sk-box"></span><span class="sk-line short sk-box"></span></span></span></div>
@@ -1609,56 +1658,6 @@
           <!-- Últimos directos: debajo de la portada -->
         </section>
 
-                <aside class="au" id="aurea" aria-labelledby="aurea-h">
-          <span class="au-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.7a3.5 3.5 0 0 1 0 6.6M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/></svg></span>
-          <div><h2 id="aurea-h">Mi comunidad en Aurea</h2><p>Sumate gratis a mi comunidad de Aurea, jugá desde ahí y entre todos conseguimos premios.</p></div>
-          <a class="btn" href="https://aurea.gg/c/azmeyn" target="_blank" rel="noopener noreferrer">Sumarme</a>
-        </aside>
-
-<!-- ===== PICK'EM ===== -->
-        <section class="sec" id="pickem" aria-labelledby="pickem-h">
-          <div class="sec-h"><h2 id="pickem-h">Pick'em</h2></div>
-          <div class="pk sec-body">
-            <div class="pk-top">
-              <span class="pk-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5v1a3 3 0 0 0 3 3M16 6h3v1a3 3 0 0 1-3 3M12 13v4M9 20h6M10 17h4"/></svg></span>
-              <div class="pk-txt">
-                <h3>Pick'em del SoloBoom</h3>
-                <p>Gana tu mejor ronda, por porcentaje de aciertos. Premio para los 3 mejores; los empates van a sorteo en vivo.</p>
-                <span class="pk-tags"><span>1.º 975 RP · 2.º 750 RP · 3.º 520 RP</span><span>Semana 1: hasta el miércoles 2/12 a las 18:00</span><span>Semanas 2 y 3: hasta el lunes a las 18:00</span><span>El torneo: hasta el 14/12 a las 18:00</span><span>Hora de Argentina</span></span>
-                <p class="pk-pesos">Si sos de Argentina, todos los premios se pueden cobrar en pesos.</p>
-              </div>
-              <button class="btn" type="button" id="pk-abrir" aria-expanded="false" aria-controls="pk-form">Hacer mi pick'em</button>
-            </div>
-
-            <div class="pk-tabla" id="pk-tabla" hidden></div>
-
-            <div class="pk-form" id="pk-form" hidden>
-              <ol class="pk-pasos"><li>Contestá</li><li>Armá tu código</li><li>Pegalo en mi chat de Twitch</li></ol>
-              <div class="pk-tabs" role="tablist" aria-label="Preguntas">
-                <button type="button" role="tab" id="pk-tab-r1" aria-controls="pk-r1" aria-selected="true">Semana 1 <b>0/9</b></button>
-                <button type="button" role="tab" id="pk-tab-r2" aria-controls="pk-r2" aria-selected="false">Semana 2 <b>0/9</b></button>
-                <button type="button" role="tab" id="pk-tab-r3" aria-controls="pk-r3" aria-selected="false">Semana 3 <b>0/9</b></button>
-                <button type="button" role="tab" id="pk-tab-final" aria-controls="pk-final" aria-selected="false">Torneo <b>0/14</b></button>
-              </div>
-              <p class="pk-nota" id="pk-nota"></p>
-              <ul class="pk-lista" id="pk-r1" role="tabpanel" aria-labelledby="pk-tab-r1"></ul>
-              <ul class="pk-lista" id="pk-r2" role="tabpanel" aria-labelledby="pk-tab-r2" hidden></ul>
-              <ul class="pk-lista" id="pk-r3" role="tabpanel" aria-labelledby="pk-tab-r3" hidden></ul>
-              <ul class="pk-lista" id="pk-final" role="tabpanel" aria-labelledby="pk-tab-final" hidden></ul>
-              <div class="pk-fin">
-                <button class="btn" type="button" id="pk-armar">Armar mi código</button>
-                <p class="pk-aviso" id="pk-falta" role="status"></p>
-                <div class="pk-salida" id="pk-salida" hidden>
-                  <p>Pegá esto en el chat de <a href="https://www.twitch.tv/azmeyn" target="_blank" rel="noopener noreferrer">twitch.tv/azmeyn</a>:</p>
-                  <output id="pk-codigo"></output>
-                  <div class="pk-copiar"><button class="btn ghost" type="button" id="pk-copiar">Copiar</button><span class="pk-aviso" id="pk-copiado" role="status"></span></div>
-                  <p class="pk-aviso">El bot te confirma cuántas guardó. Si cambiás algo, armá el código y pegalo de nuevo.</p>
-                </div>
-              </div>
-              <datalist id="pk-campeones"></datalist>
-            </div>
-          </div>
-        </section>
 
         <!-- ===== DISCORD ===== -->
         <section class="sec" id="discord" aria-labelledby="discord-h">
@@ -1938,7 +1937,7 @@
   if (logoEl.complete && logoEl.naturalWidth === 0) { logoBad(); }
   var titleOff = document.title;
   /* El nombre de la pestaña sigue a la sección que se está viendo */
-  var SECCIONES = { pickem: "Pick'em", discord: "Discord", cuentas: "Mis cuentas", contacto: "Contacto" };
+  var SECCIONES = { discord: "Discord", cuentas: "Mis cuentas", contacto: "Contacto" };
   var enVivo = false, seccionVista = "inicio";
   function ponerTitulo() {
     var n = SECCIONES[seccionVista];
@@ -2322,10 +2321,10 @@
     var y = window.pageYOffset, vh = window.innerHeight;
     /* La marca cambia cuando la sección ya ocupa buena parte de la pantalla. Se mide desde donde
        queda una sección al tocarla en el menú (debajo de lo que está fijo arriba, en cualquier ancho) */
-    var marco = parseFloat(getComputedStyle($("pickem")).scrollMarginTop) || 80;
+    var marco = parseFloat(getComputedStyle($("discord")).scrollMarginTop) || 80;
     var line = y + marco + Math.min(240, (vh - marco) * 0.35);
     var active = "inicio";
-    ["pickem", "discord", "cuentas", "contacto"].forEach(function (id) {
+    ["discord", "cuentas", "contacto"].forEach(function (id) {
       if (docTop(id) <= line) { active = id; }
     });
     if (y < 4) { active = "inicio"; }
@@ -2415,7 +2414,7 @@
   window.addEventListener("wheel", soltar, { passive: true });
   window.addEventListener("touchmove", soltar, { passive: true });
   window.addEventListener("resize", onScroll);
-  /* Se espera a que el resto de la página haya leído la dirección (el Pick'em se abre solo) */
+  /* Se espera a que el resto de la página haya cargado */
   document.addEventListener("DOMContentLoaded", llegada);
   window.addEventListener("hashchange", function () { setTimeout(llegada, 0); });
   window.addEventListener("load", function () {
@@ -2456,366 +2455,5 @@
     });
   })();
   </script>
-<script id="pickem-js">
-/* ---------- Pick'em: las preguntas se arman recién al abrirlo (la portada no carga de más) ---------- */
-(function () {
-  var $ = function (id) { return document.getElementById(id); };
-  var form = $("pk-form"), abrir = $("pk-abrir");
-  if (!form) { return; }
-  // Rondas y cierres: los mismos que en pickem.js
-  var RONDAS = [
-    { id: "r1", bloque: "semana", nombre: "semana 1", cierra: Date.parse("2026-12-02T21:00:00Z"), sem: "la primera semana", dia: "6/12",
-      preguntas: ["q05", "q02", "q03", "q07", "q06", "q08", "q11", "q12", "q09"],
-      nota: "Cierra el miércoles 2/12 a las 18:00. Cuentan las partidas desde ese momento hasta el domingo 6/12." },
-    { id: "r2", bloque: "semana", nombre: "semana 2", cierra: Date.parse("2026-12-07T21:00:00Z"), sem: "la segunda semana", dia: "13/12",
-      preguntas: ["q35", "q02", "q03", "q33", "q34", "q37", "q38", "q36", "q09"],
-      nota: "Cierra el lunes 7/12 a las 18:00. Cuentan las partidas desde ese momento hasta el domingo 13/12." },
-    { id: "r3", bloque: "semana", nombre: "semana 3", cierra: Date.parse("2026-12-14T21:00:00Z"), sem: "la tercera semana", dia: "20/12",
-      preguntas: ["q42", "q02", "q03", "q39", "q41", "q40", "q44", "q43", "q09"],
-      nota: "Cierra el lunes 14/12 a las 18:00. Cuentan las partidas desde ese momento hasta el domingo 20/12 a las 18:00." },
-    { id: "final", bloque: "final", nombre: "torneo", cierra: Date.parse("2026-12-14T21:00:00Z"),
-      preguntas: ["q22", "q13", "q15", "q14", "q19", "q18", "q16", "q17", "q20", "q21", "q24", "q25", "q27", "q28"],
-      nota: "Cierra el lunes 14/12 a las 18:00. Son sobre todo el torneo y se resuelven el 20/12." }
-  ];
-  var CIERRA_TODO = Date.parse("2026-12-14T21:00:00Z");
-  // Los mismos tipos que en pickem.js. Texto: {sem} y {dia} cambian con la semana
-  var P = [
-    ["q02","semana","num","¿Cuántas partidas gano {sem}?"],
-    ["q03","semana","rg","¿Cuántas partidas juego {sem}?"],
-    ["q09","semana","rango","¿En qué rango estoy el domingo {dia}?"],
-    ["q05","semana","camp","¿Qué campeón juego más {sem}?"],
-    ["q06","semana","rg","¿Cuántos campeones distintos juego {sem}?"],
-    ["q07","semana","sn","¿Hago un pentakill {sem}?"],
-    ["q08","semana","rg","¿Cuál es mi mejor racha de victorias {sem}?"],
-    ["q11","semana","num","¿Cuántas kills tiene mi mejor partida de {sem}?"],
-    ["q12","semana","rg","¿Cuántas veces muero en mi peor partida de {sem}?"],
-    ["q33","semana","sn","¿Gano 5 seguidas en la semana?"],
-    ["q34","semana","sn","¿Meto 15 kills o más en alguna partida?"],
-    ["q35","semana","camp","¿Con qué campeón gano más en la semana?"],
-    ["q36","semana","num","¿Cuántos pings de «?» tiro?","Los del signo de pregunta, en toda la semana."],
-    ["q37","semana","rg","¿Cuántos minutos me paso muerto en mi peor partida?"],
-    ["q38","semana","rg","¿Cuántas horas juego en la semana?","Solo el tiempo dentro de las partidas."],
-    ["q39","semana","sn","¿Gano o pierdo la última partida de la semana?","",["Gano","Pierdo"]],
-    ["q40","semana","rg","¿Cuál es mi peor racha de derrotas?"],
-    ["q41","semana","sn","¿Termino alguna partida sin morir?"],
-    ["q42","semana","sn","¿Robo algún barón o dragón?","Cuenta lo que el juego marque como objetivo robado."],
-    ["q43","semana","num","¿Cuántas veces muero en toda la semana?"],
-    ["q44","semana","rg","¿Cuántos minutos dura mi partida más larga de la semana?"],
-    ["q13","final","rango","¿En qué rango termino el torneo?"],
-    ["q14","final","num","¿Con cuántos LP termino?"],
-    ["q15","final","rango","¿Cuál es el rango más alto que toco?"],
-    ["q16","final","rg","¿Con qué porcentaje de victorias termino?"],
-    ["q17","final","rg","¿Cuántas partidas juego en total?"],
-    ["q18","final","num","¿En qué puesto de mi tabla termino?","Según la tabla oficial. Si no sale, se anula."],
-    ["q19","final","sn","¿Termino en el top 10?","Según la tabla oficial. Si no sale, se anula."],
-    ["q20","final","rg","¿Cuál es mi racha de victorias más larga?"],
-    ["q21","final","rg","¿Cuál es mi peor racha de derrotas?"],
-    ["q22","final","camp","¿Cuál es mi campeón más jugado?"],
-    ["q24","final","rg","¿Cuántos campeones distintos juego en todo el torneo?"],
-    ["q25","final","rg","¿Cuántos pentakills hago en total?"],
-    ["q27","final","rg","¿Con qué KDA promedio termino?","Kills más asistencias, dividido muertes."],
-    ["q28","final","rg","¿Cuántos minutos dura mi partida más larga?"]
-  ];
-  // Tramos de las de tres opciones y márgenes de las de escribir: los mismos que en el servidor
-  var CORTES = {
-    q03: { r1: [20, 30], r2: [30, 45], r3: [30, 45] },
-    q06: [4, 7], q08: [4, 6], q12: [8, 11], q37: [5, 8], q38: [12, 20], q40: [3, 5], q44: [35, 42],
-    q16: [50, 59], q17: [90, 130], q20: [5, 8], q21: [4, 6], q24: [8, 14], q25: [1, 2], q27: [2.5, 3.4], q28: [40, 46]
-  };
-  var MARGENES = { q02: 2, q11: 2, q36: 10, q43: 10, q14: 25, q18: 2 };
-  var SUFIJO = { q16: "%", q28: " min", q37: " min", q38: " h", q44: " min" };
-  var RANGOS = ["Platino o menos","Esmeralda IV","Esmeralda III","Esmeralda II","Esmeralda I","Diamante IV","Diamante III","Diamante II","Diamante I","Maestro","Gran Maestro","Retador"];
-  /* Rangos que ofrece cada ronda, de cuál a cuál: lo que quede más abajo entra en «o menos» (igual que pickem-resolver.js) */
-  var RANGOS_RONDA = { r1: [0, 9], r2: [6, 11], r3: [6, 11], final: [7, 11] };
-  function nombreRango(r, i) { var desde = RANGOS_RONDA[r.id][0]; return RANGOS[i] + (desde && i === desde ? " o menos" : ""); }
-  // Los campeones de la pool; cualquier otro se elige con «Otro»
-  var CAMPEONES = [["Cho'Gath","Chogath"],["Lee Sin","LeeSin"],["Elise","Elise"],["Twitch","Twitch"],["Jhin","Jhin"],["Fizz","Fizz"],["Garen","Garen"],["Lulu","Lulu"]];
-  var FOTO_CAMPEON = "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/champion/";
-  var CDRAGON = "https://raw.communitydragon.org/latest/";
-  var ESCUDOS = CDRAGON + "plugins/rcp-fe-lol-static-assets/global/default/images/ranked-mini-crests/";
-  var IMAGENES = { q42: ["game/assets/characters/sru_dragon_elder/hud/dragon_square_elder.png", "game/assets/characters/sru_baron/hud/baron_square.png"] };
-  var armado = false, activa = null, previas = {};
-  try { previas = JSON.parse(localStorage.getItem("pickem-sb6-3") || "{}"); } catch (e) {}
-
-  function el(tag, attrs, txt) { var n = document.createElement(tag); for (var k in attrs) { n.setAttribute(k, attrs[k]); } if (txt) { n.textContent = txt; } return n; }
-  /* Si una imagen del juego no carga, se esconde y queda el texto */
-  function foto(src) {
-    var i = el("img", { alt: "", loading: "lazy", decoding: "async", width: "56", height: "56" });
-    i.addEventListener("error", function () { i.hidden = true; });
-    i.src = src;
-    return i;
-  }
-  var POR_ID = {};
-  P.forEach(function (q) { POR_ID[q[0]] = q; });
-  function de(r) { return r.preguntas.map(function (id) { return POR_ID[id]; }); }
-  /* Botones de las de dos opciones: Sí / No, salvo que la pregunta diga otra cosa */
-  function opciones(q) { return q[5] || ["Sí", "No"]; }
-  function cortes(q, r) { var c = CORTES[q[0]]; return Array.isArray(c) ? c : c[r.id]; }
-  function coma(n) { return String(n).replace(".", ","); }
-  function rotulos(q, r) {
-    var c = cortes(q, r), a = c[0], b = c[1], s = SUFIJO[q[0]] || "";
-    if (q[0] === "q25") { return ["Ninguno", "1 o 2", "3 o más"]; }
-    if (q[0] === "q27") { return ["Menos de " + coma(a), coma(a) + " a " + coma(b), "Más de " + coma(b)]; }
-    return ["Hasta " + (a - 1) + s, a + " a " + b + s, (b + 1) + s + " o más"];
-  }
-  function texto(q, r) { return q[3].replace("{sem}", r.sem).replace("{dia}", r.dia); }
-  function ayuda(q) {
-    var m = MARGENES[q[0]];
-    return [q[4], m === undefined ? "" : "Suma si quedás a " + m + " o menos."].filter(Boolean).join(" ");
-  }
-  function cerrada(r) { return Date.now() >= r.cierra; }
-  function crudo(r, q) {
-    var id = "pk-" + r.id + "-" + q[0], c = $(id);
-    if (q[2] === "num") { return c.value.trim(); }
-    var b = c.querySelector('[aria-pressed="true"]');
-    if (!b) { return ""; }
-    return b.hasAttribute("data-otro") ? $(id + "-otro").value.trim() : b.getAttribute("data-v");
-  }
-  function contar() {
-    RONDAS.forEach(function (r) {
-      var hechas = 0, lista = de(r);
-      lista.forEach(function (q) {
-        var lleno = crudo(r, q) !== "";
-        if (lleno) { hechas++; }
-        $("pk-" + r.id + "-" + q[0]).closest("li").classList.toggle("hecha", lleno);
-      });
-      $("pk-tab-" + r.id).querySelector("b").textContent = hechas + "/" + lista.length;
-      if (r.id === activa) {
-        $("pk-avance-t").textContent = hechas + " de " + lista.length + " contestadas";
-        $("pk-avance-b").style.width = Math.round(hechas * 100 / lista.length) + "%";
-      }
-    });
-  }
-  /* Si se cambia una respuesta, el código armado queda viejo: se esconde hasta armarlo de nuevo */
-  function cambio() { $("pk-salida").hidden = true; contar(); }
-  /* Grupo de botones donde queda marcado uno solo */
-  function grupo(id, clase, rotulo, items, antes, alElegir) {
-    var caja = el("div", { class: clase, id: id, role: "group", "aria-label": rotulo });
-    items.forEach(function (it) {
-      var b = el("button", { type: "button", "data-v": it.v, "aria-pressed": antes === it.v ? "true" : "false" });
-      if (it.otro) { b.setAttribute("data-otro", ""); }
-      if (it.img) { b.appendChild(foto(it.img)); }
-      if (it.signo) { b.appendChild(el("i", { "aria-hidden": "true" }, it.signo)); }
-      b.appendChild(el("span", {}, it.t));
-      b.addEventListener("click", function () {
-        [].forEach.call(caja.children, function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
-        if (alElegir) { alElegir(b); }
-        cambio();
-      });
-      caja.appendChild(b);
-    });
-    return caja;
-  }
-  function pregunta(r, q) {
-    var id = "pk-" + r.id + "-" + q[0], tipo = q[2], li = el("li"), antes = previas[r.id + "-" + q[0]] || "", extra = ayuda(q);
-    var tit = el("div", { class: "pk-tit" }), txt = el(tipo === "num" ? "label" : "div", { class: "pk-p" }, texto(q, r)), campo, otro;
-    if (tipo === "num") { txt.setAttribute("for", id); }
-    (IMAGENES[q[0]] || []).forEach(function (src) { tit.appendChild(foto(CDRAGON + src)); });
-    if (extra) { txt.appendChild(el("small", {}, extra)); }
-    tit.appendChild(txt);
-    li.appendChild(tit);
-    if (tipo === "sn") {
-      campo = grupo(id, "pk-sn", texto(q, r), [{ v: "s", t: opciones(q)[0] }, { v: "n", t: opciones(q)[1] }], antes);
-    } else if (tipo === "rg") {
-      campo = grupo(id, "pk-tres", texto(q, r), rotulos(q, r).map(function (t, i) { return { v: String(i + 1), t: t }; }), antes);
-    } else if (tipo === "rango") {
-      li.className = "ancha";
-      var desde = RANGOS_RONDA[r.id][0], cuantos = RANGOS_RONDA[r.id][1] - desde + 1;
-      campo = grupo(id, "pk-rangos" + (cuantos === 10 ? " pk-diez" : cuantos === 5 ? " pk-cinco" : ""), texto(q, r), RANGOS.slice(desde, desde + cuantos).map(function (n, k) {
-        var i = desde + k;
-        var escudo = i === 0 ? "platinum.png" : i < 5 ? "emerald.svg" : i < 9 ? "diamond.png" : ["master.png", "grandmaster.png", "challenger.png"][i - 9];
-        return { v: String(i), t: nombreRango(r, i), img: ESCUDOS + escudo };
-      }), antes);
-    } else if (tipo === "camp") {
-      li.className = "ancha";
-      var conocido = CAMPEONES.some(function (c) { return c[0] === antes; });
-      otro = el("input", { id: id + "-otro", list: "pk-campeones", autocomplete: "off", placeholder: "Nombre del campeón", maxlength: "20", "aria-label": "Otro campeón" });
-      otro.value = antes && !conocido ? antes : "";
-      otro.hidden = !otro.value;
-      campo = grupo(id, "pk-camps", texto(q, r), CAMPEONES.map(function (c) { return { v: c[0], t: c[0], img: FOTO_CAMPEON + c[1] + ".png" }; })
-        .concat([{ v: "otro", t: "Otro", signo: "?", otro: true }]), conocido ? antes : otro.value ? "otro" : "", function (b) {
-        otro.hidden = !b.hasAttribute("data-otro");
-        if (!otro.hidden) { otro.focus(); }
-      });
-    } else {
-      campo = el("input", { id: id, autocomplete: "off", inputmode: "numeric", placeholder: "Escribí un número", maxlength: "4" });
-      campo.value = antes;
-    }
-    li.appendChild(campo);
-    if (otro) { li.appendChild(otro); }
-    $("pk-" + r.id).appendChild(li);
-    if (cerrada(r)) {
-      li.classList.add("cerrada");
-      [].forEach.call(li.querySelectorAll("input,button"), function (x) { x.disabled = true; });
-    }
-  }
-  function armar() {
-    if (armado) { return; }
-    armado = true;
-    var avance = el("div", { class: "pk-avance" }), barra = el("div", { class: "pk-barra", "aria-hidden": "true" });
-    avance.appendChild(el("p", { id: "pk-avance-t", role: "status" }));
-    barra.appendChild(el("i", { id: "pk-avance-b" }));
-    avance.appendChild(barra);
-    $("pk-nota").parentNode.insertBefore(avance, $("pk-nota").nextSibling);
-    RONDAS.forEach(function (r) { de(r).forEach(function (q) { pregunta(r, q); }); });
-    form.addEventListener("input", cambio);
-    form.addEventListener("change", cambio);
-    contar();
-    // Lista de campeones para «Otro» (si no carga, se escribe a mano)
-    fetch("https://ddragon.leagueoflegends.com/api/versions.json").then(function (r) { return r.json(); })
-      .then(function (v) { return fetch("https://ddragon.leagueoflegends.com/cdn/" + v[0] + "/data/es_AR/champion.json"); })
-      .then(function (r) { return r.json(); })
-      .then(function (j) { Object.keys(j.data).forEach(function (k) { $("pk-campeones").appendChild(el("option", { value: j.data[k].name })); }); })
-      .catch(function () {});
-  }
-
-  function pestana(id) {
-    activa = id;
-    RONDAS.forEach(function (r) {
-      $("pk-tab-" + r.id).setAttribute("aria-selected", r.id === id ? "true" : "false");
-      $("pk-" + r.id).hidden = r.id !== id;
-      if (r.id === id) { $("pk-nota").textContent = cerrada(r) ? "Esta ya cerró. Completá las que siguen abiertas." : r.nota; }
-    });
-    if (Date.now() >= CIERRA_TODO) { $("pk-nota").textContent = "El pick'em ya cerró."; }
-    if (armado) { contar(); }
-  }
-  function mostrar(si) {
-    if (si) { armar(); }
-    form.hidden = !si;
-    abrir.setAttribute("aria-expanded", si ? "true" : "false");
-    abrir.textContent = si ? "Cerrar" : "Hacer mi pick'em";
-  }
-  abrir.addEventListener("click", function () { mostrar(form.hidden); });
-  RONDAS.forEach(function (r) { $("pk-tab-" + r.id).addEventListener("click", function () { pestana(r.id); }); });
-  // Se abre en la primera ronda que todavía se puede contestar
-  pestana((RONDAS.filter(function (r) { return !cerrada(r); })[0] || RONDAS[0]).id);
-  /* El enlace del bot es azmeyn.com/pickem: entra con el Pick'em abierto */
-  function porEnlace() { if (location.hash === "#pickem" || location.pathname === "/pickem") { mostrar(true); } }
-  window.addEventListener("hashchange", porEnlace);
-  [].forEach.call(document.querySelectorAll('a[href="#pickem"]'), function (a) { a.addEventListener("click", function () { mostrar(true); }); });
-  porEnlace();
-
-  // La tabla se resuelve sola en el servidor: aparece cuando termina la primera semana
-  var PRIMERA_TABLA = Date.parse("2026-12-07T03:00:00Z");
-  var PREMIOS = { 1: "975 RP", 2: "750 RP", 3: "520 RP" };
-  var COLUMNAS = [["r1", "S1"], ["r2", "S2"], ["r3", "S3"], ["final", "Torneo", "T"]];
-  /* Todos, del primero al último: aciertos de cada ronda y el porcentaje de la mejor */
-  function filasTabla(t) {
-    var tabla = el("table"), cab = el("tr"), cuerpo = el("tbody"), ultimo = t.tabla[t.tabla.length - 1].puesto;
-    cab.appendChild(el("th", {}, "#"));
-    cab.appendChild(el("th", { class: "pk-izq" }, "Usuario"));
-    COLUMNAS.forEach(function (c) {
-      var th = el("th");
-      th.appendChild(el("span", { class: c[2] ? "pk-largo" : "" }, c[1]));
-      if (c[2]) { th.appendChild(el("span", { class: "pk-corto", "aria-hidden": "true" }, c[2])); }
-      cab.appendChild(th);
-    });
-    cab.appendChild(el("th", {}, "Mejor"));
-    t.tabla.forEach(function (f) {
-      var premio = PREMIOS[f.puesto], atras = !premio && f.puesto === ultimo;
-      var tr = el("tr", { class: premio ? "pk-podio" : atras ? "pk-ultimo" : "" });
-      var quien = el("td", { class: "pk-izq" }, f.usuario);
-      if (premio) {
-        var comparte = t.tabla.filter(function (g) { return g.puesto === f.puesto; }).length > 1;
-        quien.appendChild(el("span", { class: "pk-tag pk-rp" }, comparte ? "Empate" : premio));
-      } else if (atras) {
-        quien.appendChild(el("span", { class: "pk-tag" }, "Último"));
-      }
-      tr.appendChild(el("td", { class: "pk-puesto" }, f.puesto + ".º"));
-      tr.appendChild(quien);
-      COLUMNAS.forEach(function (c) {
-        /* punto: todavía no se resolvió; raya: no la contestó */
-        var hay = !!t.respuestas[c[0]], v = f.por ? f.por[c[0]] : undefined;
-        tr.appendChild(el("td", { class: hay && v !== undefined ? "" : "pk-nada" }, !hay ? "·" : v === undefined ? "—" : String(v)));
-      });
-      tr.appendChild(el("td", { class: "pk-mejor" }, f.pct + "%"));
-      cuerpo.appendChild(tr);
-    });
-    var cabeza = el("thead");
-    cabeza.appendChild(cab);
-    tabla.appendChild(cabeza);
-    tabla.appendChild(cuerpo);
-    return tabla;
-  }
-  function pintarTabla(t) {
-    if (!t || !t.tabla || !t.tabla.length) { return; }
-    var caja = $("pk-tabla"), n = t.tabla.length;
-    caja.textContent = "";
-    caja.appendChild(el("h3", {}, t.etapa === "final" ? "Resultado final" : "Cómo va la tabla"));
-    caja.appendChild(el("p", { class: "pk-aviso" }, n + (n === 1 ? " participante" : " participantes") + " · aciertos de cada ronda · ordena tu mejor ronda"));
-    caja.appendChild(filasTabla(t));
-    var empate = t.tabla.some(function (f, i) { return f.puesto <= 3 && t.tabla.some(function (g, j) { return i !== j && g.puesto === f.puesto; }); });
-    if (empate) { caja.appendChild(el("p", { class: "pk-aviso" }, t.etapa === "final" ? "Los empates en los puestos con premio se sortean en vivo." : "Si al final hay empate en un puesto con premio, se sortea en vivo.")); }
-    var det = el("details");
-    det.appendChild(el("summary", {}, "Respuestas correctas"));
-    RONDAS.forEach(function (r) {
-      var resp = t.respuestas[r.id];
-      if (!resp) { return; }
-      det.appendChild(el("h4", {}, r.nombre.charAt(0).toUpperCase() + r.nombre.slice(1)));
-      var lista = el("ul");
-      de(r).forEach(function (q) {
-        var v = resp[q[0]];
-        if (v === undefined) { return; }
-        if (q[2] === "sn") { v = opciones(q)[v === "s" ? 0 : 1]; }
-        if (q[2] === "rango") { v = nombreRango(r, v); }
-        if (q[2] === "rg") { var c = cortes(q, r); v = rotulos(q, r)[v < c[0] ? 0 : v <= c[1] ? 1 : 2] + " (fueron " + coma(v) + ")"; }
-        lista.appendChild(el("li", {}, texto(q, r) + " " + v));
-      });
-      det.appendChild(lista);
-    });
-    caja.appendChild(det);
-    caja.hidden = false;
-  }
-  if (Date.now() >= PRIMERA_TABLA) {
-    fetch("/api/pickem-tabla").then(function (r) { return r.json(); }).then(pintarTabla).catch(function () {});
-  }
-  window.pintarPickem = pintarTabla;
-
-  // Lo que va en el código: "" si está sin contestar o la ronda cerró, null si está mal escrita
-  function valor(r, q) {
-    if (cerrada(r)) { return ""; }
-    var v = crudo(r, q), tipo = q[2];
-    /* Tocó «Otro» y no escribió cuál: se avisa en vez de mandarla vacía */
-    if (!v && tipo === "camp" && $("pk-" + r.id + "-" + q[0]).querySelector('[data-otro][aria-pressed="true"]')) { return null; }
-    if (!v) { return ""; }
-    if (tipo === "camp") { v = v.normalize("NFD").toLowerCase().replace(/[^a-z]/g, "").slice(0, 16); return v.length > 1 ? v : null; }
-    if (tipo === "num") { return /^\d{1,4}$/.test(v) ? v : null; }
-    return v;
-  }
-  $("pk-armar").addEventListener("click", function () {
-    if (Date.now() >= CIERRA_TODO) { $("pk-falta").textContent = "El pick'em ya cerró."; return; }
-    var vals = [], mal = null, sinContestar = 0, guardar = {};
-    RONDAS.forEach(function (r) {
-      var puestas = 0, huecos = 0;
-      de(r).forEach(function (q) {
-        var v = valor(r, q);
-        if (v === null) { mal = mal || { r: r, q: q }; v = ""; }
-        if (v === "") { huecos++; } else { puestas++; }
-        vals.push(v);
-        guardar[r.id + "-" + q[0]] = crudo(r, q);
-      });
-      // Solo avisa de los huecos en las rondas que la persona empezó
-      if (puestas) { sinContestar += huecos; }
-    });
-    try { localStorage.setItem("pickem-sb6-3", JSON.stringify(guardar)); } catch (e) {}
-    if (mal) {
-      $("pk-salida").hidden = true; pestana(mal.r.id);
-      var malo = $("pk-" + mal.r.id + "-" + mal.q[0] + (mal.q[2] === "camp" ? "-otro" : ""));
-      $("pk-falta").textContent = "Revisá esta: " + texto(mal.q, mal.r); if (malo) { malo.focus(); } return;
-    }
-    if (vals.every(function (v) { return v === ""; })) { $("pk-salida").hidden = true; $("pk-falta").textContent = "Contestá al menos una."; return; }
-    $("pk-codigo").textContent = "!pickem p4." + vals.join(".");
-    $("pk-salida").hidden = false;
-    $("pk-copiado").textContent = "";
-    $("pk-falta").textContent = sinContestar ? "Te quedaron " + sinContestar + " sin contestar. Podés mandarlo igual y completar después." : "";
-  });
-  $("pk-copiar").addEventListener("click", function () {
-    var t = $("pk-codigo").textContent;
-    var listo = function () { $("pk-copiado").textContent = "Copiado."; };
-    var amano = function () { var r = document.createRange(); r.selectNodeContents($("pk-codigo")); var s = getSelection(); s.removeAllRanges(); s.addRange(r); $("pk-copiado").textContent = "Marcado: copialo a mano."; };
-    if (navigator.clipboard) { navigator.clipboard.writeText(t).then(listo, amano); } else { amano(); }
-  });
-})();
-</script>
 </body>
 </html>

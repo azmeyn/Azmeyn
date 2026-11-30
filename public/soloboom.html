@@ -1470,6 +1470,21 @@
       .nav .has-sub:hover .sub, .nav .has-sub:focus-within .sub { display: grid; background: #1C1F23; box-shadow: 0 14px 30px rgba(0, 0, 0, 0.5); }
     }
 </style>
+  <style id="menu-paginas">
+    /* Inicio también tiene subsecciones: en celular se ven estando en Inicio; en compu se despliegan */
+    @media (max-width: 959px) {
+      .nav .has-sub.aqui .sub { display: contents; }
+      /* En celular van después de SoloBoom y Pick'em, para que esos dos se vean de entrada */
+      .nav .has-sub.aqui .sub a { order: 1; }
+      .nav .nav-bottom > a { order: 2; }
+    }
+    @media (min-width: 960px) {
+      .nav .has-sub:hover .sub, .nav .has-sub:focus-within .sub { display: grid; background: #1C1F23; box-shadow: 0 14px 30px rgba(0, 0, 0, 0.5); }
+      .nav .has-sub.aqui:has(.sub a[aria-current="true"]) > a { border-bottom-color: var(--accent) !important; color: var(--fg) !important; }
+      /* El de Pick'em está contra el borde: se abre hacia adentro */
+      .nav .grp > .has-sub:last-child .sub { left: auto; right: 0; }
+    }
+  </style>
 </head>
 <body>
 
@@ -1489,8 +1504,13 @@
     <a class="live-chip" id="live-chip" href="https://www.twitch.tv/azmeyn" target="_blank" rel="noopener noreferrer" hidden><i aria-hidden="true"></i>En vivo</a>
     <nav class="nav" aria-label="Secciones">
       <div class="grp">
-        <p class="grp-h">Directo</p>
-        <a href="index.html#inicio">Inicio</a>
+        <div class="has-sub">
+          <a href="index.html#inicio">Inicio</a>
+          <div class="sub">
+            <a href="index.html#discord">Discord</a>
+            <a href="index.html#cuentas">Mis cuentas</a>
+          </div>
+        </div>
         <div class="has-sub">
           <a href="soloboom.html" aria-current="page">SoloBoom 6</a>
           <div class="sub">
@@ -1501,12 +1521,13 @@
             <a href="#faq">Preguntas</a>
           </div>
         </div>
-      </div>
-      <div class="grp">
-        <p class="grp-h">Comunidad</p>
-        <a href="index.html#pickem">Pick'em</a>
-        <a href="index.html#discord">Discord</a>
-        <a href="index.html#cuentas">Mis cuentas</a>
+        <div class="has-sub">
+          <a href="/pickem">Pick'em</a>
+          <div class="sub">
+            <a href="/pickem">Contestar</a>
+            <a href="/posiciones">Tabla de posiciones</a>
+          </div>
+        </div>
       </div>
       <div class="grp nav-bottom">
         <a href="index.html#contacto">Contacto</a>
@@ -1529,6 +1550,9 @@
             <span class="tag"><span class="t-a">···</span><span class="t-b"></span></span>
           </a>
           <span class="sb-sep" aria-hidden="true"></span>
+          <a class="soc" href="https://discord.gg/wr52zNaXzr" target="_blank" rel="noopener noreferrer" aria-label="Discord" title="Discord">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 12a1 1 0 1 0 0 .01M15 12a1 1 0 1 0 0 .01"/><path d="M7.5 7.5c3.5-1 5.5-1 9 0"/><path d="M7 16.5c3.5 1 6.5 1 10 0"/><path d="M15.5 17c0 1 1.5 3 2 3 1.5 0 2.833-1.667 3.5-3 .667-1.667.5-5.833-1.5-11.5-1.457-1.015-3-1.34-4.5-1.5l-.972 1.923a11.913 11.913 0 0 0-4.053 0L9 4c-1.5.16-3.043.485-4.5 1.5-2 5.667-2.167 9.833-1.5 11.5.667 1.333 2 3 3.5 3 .5 0 2-2 2-3"/></svg>
+          </a>
           <a class="soc" href="https://www.youtube.com/@azmeyn" target="_blank" rel="noopener noreferrer" aria-label="YouTube" title="YouTube">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9l5 3-5 3z"/></svg>
           </a>
@@ -2350,7 +2374,7 @@
       .then(function () { if (timer) { clearTimeout(timer); } });
   }
   /* ---------- Menú lateral: marca la subsección de la tienda que se está viendo ---------- */
-  var subLinks = Array.prototype.slice.call(document.querySelectorAll(".sub a"));
+  var subLinks = Array.prototype.slice.call(document.querySelectorAll('.sub a[href^="#"]'));
   var ticking = false;
   var lastAct = null;
   /* Al tocar una sección queda marcada esa (aunque la página no dé para subirla del todo) hasta que se mueva a mano */
