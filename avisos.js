@@ -61,12 +61,25 @@ function validarLink(link, plataforma) {
   return ok ? u.toString() : "";
 }
 
+// "TikTok", "TikTok y YouTube", "TikTok, Instagram y YouTube"
+function enumerar(nombres) {
+  return nombres.length < 2 ? nombres.join("") : nombres.slice(0, -1).join(", ") + " y " + nombres[nombres.length - 1];
+}
+
 function textoDiscord(v) {
-  const p = PLATAFORMAS[v.plataforma];
-  const intro = INTROS_DISCORD[hash(v.titulo) % INTROS_DISCORD.length].replace("{plat}", p.nombre);
+  // Un solo aviso para el mismo video en varias redes (Maxi, 29/11): nombra solo las redes con link.
+  const redes = v.links ? Object.keys(PLATAFORMAS).filter(function (k) { return v.links[k]; }) : [v.plataforma];
+  const varias = redes.length > 1;
+  const intro = varias
+    ? "Video nuevo en " + enumerar(redes.map(function (k) { return PLATAFORMAS[k].nombre; }))
+    : INTROS_DISCORD[hash(v.titulo) % INTROS_DISCORD.length].replace("{plat}", PLATAFORMAS[redes[0]].nombre);
   const lineas = [intro, "**" + v.titulo + "**"];
   if (v.gancho) { lineas.push("_" + v.gancho + "_"); }
-  lineas.push(v.link);
+  if (varias) {
+    redes.forEach(function (k) { lineas.push(PLATAFORMAS[k].nombre + ": " + v.links[k]); });
+  } else {
+    lineas.push(v.links ? v.links[redes[0]] : v.link);
+  }
   // La mención a todos va siempre al final y la pone el código; el título y el gancho no pueden meterla
   // (limpiarTexto neutraliza @everyone y @here).
   lineas.push("@everyone");
@@ -81,15 +94,28 @@ async function avisar(request, env) {
   let b;
   try { b = await request.json(); } catch (e) { return respuesta({ ok: false, error: "No pude leer los datos" }, 400); }
 
-  const plataforma = String(b.plataforma || "").toLowerCase();
-  if (!PLATAFORMAS[plataforma]) { return respuesta({ ok: false, error: "Elegí plataforma: tiktok, instagram o youtube" }, 400); }
+  // Formato nuevo: links = { tiktok, instagram, youtube } (los que haya). El anterior (plataforma + link) sigue valiendo.
+  let pedidos = b.links;
+  if (!pedidos || typeof pedidos !== "object") {
+    const una = String(b.plataforma || "").toLowerCase();
+    if (!PLATAFORMAS[una]) { return respuesta({ ok: false, error: "Elegí plataforma: tiktok, instagram o youtube" }, 400); }
+    pedidos = { [una]: b.link || " " };
+  }
   const titulo = limpiarTexto(b.titulo, 120);
   if (!titulo) { return respuesta({ ok: false, error: "Falta el título" }, 400); }
-  const link = validarLink(b.link, plataforma);
-  if (!link) { return respuesta({ ok: false, error: "El link no es https de " + PLATAFORMAS[plataforma].nombre }, 400); }
+  const links = {};
+  for (const k of Object.keys(PLATAFORMAS)) {
+    if (!pedidos[k]) { continue; }
+    const ok = validarLink(pedidos[k], k);
+    if (!ok) { return respuesta({ ok: false, error: "El link no es https de " + PLATAFORMAS[k].nombre }, 400); }
+    links[k] = ok;
+  }
+  const redes = Object.keys(links);
+  if (!redes.length) { return respuesta({ ok: false, error: "Pegá al menos un link" }, 400); }
   const gancho = limpiarTexto(b.gancho, 140);
 
-  const v = { plataforma: plataforma, titulo: titulo, gancho: gancho, link: link, ts: Date.now() };
+  // plataforma y link (la primera red) quedan para los timers de las etapas siguientes
+  const v = { plataforma: redes[0], titulo: titulo, gancho: gancho, link: links[redes[0]], links: links, ts: Date.now() };
   const texto = textoDiscord(v);
 
   // Vista previa: devuelve lo que saldría, sin publicar ni guardar nada
