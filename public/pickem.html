@@ -1500,8 +1500,49 @@
       .nav .grp > .has-sub:last-child .sub { left: auto; right: 0; }
     }
   </style>
+  <style id="tabla-lado">
+    .pp-mio { display: none; }
+    .pp-col { min-width: 0; }
+    /* Compu: Pick'em a la izquierda y la tabla a la derecha, que acompaña al bajar */
+    @media (min-width: 1180px) {
+      #pickem .pk { grid-template-columns: minmax(0, 1fr) 350px; column-gap: 20px; align-items: start; }
+      #pickem .pk > .pp-hero, #pickem .pk > .pk-form { grid-column: 1; }
+      #pickem .pk > .pp-hero { grid-row: 1; grid-template-columns: minmax(0, 1fr) minmax(0, 360px); gap: 24px; padding: 28px; }
+      #pickem .pk > .pk-form { grid-row: 2; }
+      #pickem .pp-col { grid-column: 2; grid-row: 1 / span 2; align-self: start; position: sticky; top: calc(var(--side-h, 69px) + var(--top-h, 0px) + 16px); max-height: calc(100vh - var(--side-h, 69px) - var(--top-h, 0px) - 32px); overflow-y: auto; display: grid; gap: 14px; scrollbar-width: thin; }
+      #pickem h1 { font-size: 40px; }
+      #pickem .pp-podio b { font-size: 32px; }
+      #pickem .pp-vertabla { display: none; }
+      #pickem .pk-tabla { padding: 20px 16px; border-top: 4px solid var(--accent); }
+      #pickem .pk-tabla h3 { font-size: 21px; }
+      #pickem .pk-tabla table { font-size: 13.5px; }
+      #pickem .pk-tabla th { font-size: 9.5px; letter-spacing: 0.02em; padding: 7px 2px; }
+      #pickem .pk-tabla td { padding: 8px 2px; }
+      #pickem .pk-tabla .pk-tag { margin-left: 3px; font-size: 8.5px; padding: 2px 3px; }
+      #pickem .pk-tabla .pk-largo { display: none; }
+      #pickem .pk-tabla .pk-corto { display: inline; }
+      #pickem .pk-tabla.pp-brillo { animation: ppbrillo 1.4s ease-out; }
+      @keyframes ppbrillo { 0%, 40% { box-shadow: 0 0 0 4px var(--accent); } 100% { box-shadow: 0 0 0 0 transparent; } }
+      /* A: tu avance arriba de la tabla (reemplaza la barra flotante) */
+      .pp-con-avance #pickem .pp-mio { display: grid; gap: 12px; padding: 18px 16px; background: #1C1F23; border: 2px solid var(--accent); border-radius: 12px; }
+      .pp-con-avance #pickem .pp-mio p { margin: 0; font: 800 21px/1.25 var(--font-display); color: var(--fg); }
+      .pp-con-avance #pickem .pp-mio .pp-barra { grid-area: auto; display: block; }
+      .pp-con-avance #pickem .pp-mio .btn { width: 100%; min-height: 50px; justify-content: center; }
+      .pp-con-avance .pp-fija { display: none; }
+      body.pp-con-avance footer { padding-bottom: 0; }
+    }
+    /* Pantallas de compu más chicas: las tarjetas y los campeones se acomodan al ancho que queda */
+    @media (min-width: 1180px) and (max-width: 1599px) {
+      #pickem .pk-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (min-width: 1180px) and (max-width: 1279px) { #pickem .pk-camps { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+    @media (min-width: 1600px) {
+      #pickem .pk-tabs button { padding: 16px 14px; column-gap: 8px; }
+      #pickem .pp-nom { font-size: 18px; white-space: nowrap; }
+    }
+  </style>
 </head>
-<body class="pp-cuerpo">
+<body class="pp-cuerpo pp-con-avance">
 <a class="skip" href="#contenido-principal">Saltar al contenido</a>
 
 <!-- data-nosnippet: Google no arma su resumen con texto de la página y usa la meta description -->
@@ -1636,7 +1677,10 @@
               <datalist id="pk-campeones"></datalist>
             </div>
 
-            <div class="pk-tabla" id="pk-tabla"><h3>Tabla de posiciones</h3><p class="pk-aviso" id="pp-sintabla">Aparece el lunes 7/12, cuando termina la primera semana.</p></div>
+            <aside class="pp-col" aria-label="Tabla de posiciones">
+              <div class="pp-mio"><p id="pp-mio-t">Llevás 0 de 41</p><span class="pp-barra" aria-hidden="true"><i id="pp-mio-b"></i></span><button class="btn" type="button" id="pp-mio-armar">Armar mi código</button></div>
+              <div class="pk-tabla" id="pk-tabla"><h3>Tabla de posiciones</h3><p class="pk-aviso" id="pp-sintabla">Aparece el lunes 7/12, cuando termina la primera semana.</p></div>
+            </aside>
           </div>
         </section>
 
@@ -2168,6 +2212,7 @@
       form.classList.toggle("pp-falta-mas", !boton.hidden);
       $("pp-fija-t").textContent = hechas === total ? "¡Las " + total + " contestadas!" : "Llevás " + hechas + " de " + total;
       $("pp-fija").hidden = !hechas || !total || finALaVista;
+      if ($("pp-mio-t")) { $("pp-mio-t").textContent = $("pp-fija-t").textContent; $("pp-mio-b").style.width = (total ? Math.round(hechas * 100 / total) : 0) + "%"; }
     }
 
     var mirar = new MutationObserver(pintar);
@@ -2210,11 +2255,22 @@
       var ruta = id ? PARTES[id].ruta : "/pickem";
       if (llego && (location.pathname !== ruta || location.hash)) { try { history.replaceState(history.state, "", ruta + location.search); } catch (e) {} }
     }
-    function irAParte(id) { fijada = true; marcar(id); irA(PARTES[id].nodo); }
+    /* En compu la tabla está siempre a la vista, al costado */
+    var alCostado = window.matchMedia("(min-width: 1180px)");
+    function irAParte(id) {
+      fijada = true; marcar(id);
+      if (id === "tabla" && alCostado.matches) {
+        var t = PARTES.tabla.nodo;
+        t.classList.remove("pp-brillo"); void t.offsetWidth; t.classList.add("pp-brillo");
+        return;
+      }
+      irA(PARTES[id].nodo);
+    }
+    if ($("pp-mio-armar")) { $("pp-mio-armar").addEventListener("click", function () { $("pp-fija-b").click(); }); }
     function verParte() {
       if (fijada) { return; }
       var y = window.pageYOffset, vh = window.innerHeight;
-      var enTabla = PARTES.tabla.nodo.getBoundingClientRect().top < vh * 0.55 || vh + y >= document.documentElement.scrollHeight - 4;
+      var enTabla = !alCostado.matches && (PARTES.tabla.nodo.getBoundingClientRect().top < vh * 0.55 || vh + y >= document.documentElement.scrollHeight - 4);
       marcar(y < 4 ? null : enTabla ? "tabla" : "contestar");
     }
     function soltar() { fijada = false; }
