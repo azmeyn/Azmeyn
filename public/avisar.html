@@ -29,14 +29,7 @@
 <body>
 <main>
   <h1>Avisar video nuevo</h1>
-  <p class="sub">Después de subir el video, completá esto. Primero tocá "Ver vista previa"; si está bien, "Publicar" lo manda a #clips-y-videos.</p>
-
-  <label for="plataforma">Plataforma</label>
-  <select id="plataforma">
-    <option value="tiktok">TikTok</option>
-    <option value="instagram">Instagram (Reel)</option>
-    <option value="youtube">YouTube (Short)</option>
-  </select>
+  <p class="sub">Después de subir el video, completá esto. Primero tocá "Ver vista previa"; si está bien, "Publicar" manda un solo aviso a #clips-y-videos.</p>
 
   <label for="titulo">Título del video</label>
   <input id="titulo" maxlength="120" autocomplete="off" placeholder="Ej: Baneado bueno amigo">
@@ -44,8 +37,16 @@
   <label for="gancho">Gancho <small>(opcional, una frase corta)</small></label>
   <input id="gancho" maxlength="140" autocomplete="off" placeholder="Ej: no te lo vas a creer">
 
-  <label for="link">Link del video</label>
-  <input id="link" type="url" inputmode="url" autocomplete="off" placeholder="https://www.tiktok.com/@azmeyn/video/...">
+  <p class="sub" style="margin:18px 0 0">Pegá los links que tengas: el aviso nombra solo esas redes.</p>
+
+  <label for="tiktok">TikTok</label>
+  <input id="tiktok" type="url" inputmode="url" autocomplete="off" placeholder="https://www.tiktok.com/@azmeyn/video/...">
+
+  <label for="instagram">Instagram (Reel)</label>
+  <input id="instagram" type="url" inputmode="url" autocomplete="off" placeholder="https://www.instagram.com/az.meyn/reel/...">
+
+  <label for="youtube">YouTube (Short)</label>
+  <input id="youtube" type="url" inputmode="url" autocomplete="off" placeholder="https://youtube.com/shorts/...">
 
   <label for="clave">Tu clave</label>
   <input id="clave" type="password" autocomplete="off">
@@ -79,10 +80,9 @@
         method: "POST",
         headers: { "content-type": "application/json", "x-video-key": $("clave").value },
         body: JSON.stringify({
-          plataforma: $("plataforma").value,
           titulo: $("titulo").value,
           gancho: $("gancho").value,
-          link: $("link").value,
+          links: { tiktok: $("tiktok").value.trim(), instagram: $("instagram").value.trim(), youtube: $("youtube").value.trim() },
           vista_previa: vistaPrevia
         })
       });
