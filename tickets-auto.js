@@ -16,7 +16,7 @@
       (una vez por semana y por persona).
       Ojo: Twitch solo informa hasta 10 personas por opción (las que más puntos de canal apostaron).
 
-   Ventana: solo cuenta lo que pasó entre el 30/11 18:00 y el 20/12 18:00 (hora ARG). Lo anterior
+   Ventana: solo cuenta lo que pasó entre el 30/11 17:00 y el 20/12 18:00 (hora ARG). Lo anterior
    (pruebas, canjes de antes del reset) y lo posterior se ignora.
 
    Rutas para Maxi (con ADMIN_KEY, la escribe él):
@@ -38,7 +38,8 @@ const CANJES_POR_PEDIDO = 500;     // el máximo que acepta StreamElements en un
 const TANDA_GRANDE = 100;          // desde acá se pide la tanda siguiente, por si el tope real fuera menor
 const MAX_TANDAS = 4;              // hasta unos 2000 canjes por vuelta sin pasar las llamadas del plan gratis
 const DIAS_RECUERDO = 70;          // cuánto tiempo se recuerda un canje o predicción ya procesado
-const HORA_INICIO_ARG = 18;        // el torneo arranca a las 18:00 ARG del primer día (y cierra igual el último)
+const HORA_INICIO_ARG = 17;        // el torneo arrancó a las 17:00 ARG del primer día (soloboom.net, 30/11)
+const HORA_FIN_ARG = 18;           // cierre del último día, como figura en la web
 const SUBS_TICKETS = 2;            // tickets por semana para cada sub (decisión D3, 25/11)
 const HORA_SUBS_ARG = 12;          // se suman el domingo de cada semana a esta hora (antes del sorteo)
 const MAX_PAGOS_VUELTA = 30;       // el plan gratis corta a las 50 llamadas externas por vuelta
@@ -77,10 +78,11 @@ function argDayOf(iso) {
   return new Date(Date.parse(iso) - 3 * 3600000).toISOString().slice(0, 10);
 }
 
-// Inicio y fin del torneo en milisegundos (18:00 ARG = 21:00 UTC del primer y del último día)
+// Inicio y fin del torneo en milisegundos (la medianoche ARG es 03:00 UTC)
 function ventana(h) {
-  const inicio = Date.parse(h.EVENT_START + "T03:00:00Z") + HORA_INICIO_ARG * 3600000;
-  const fin = inicio + (h.EVENT_DAYS - 1) * 86400000;
+  const dia1 = Date.parse(h.EVENT_START + "T03:00:00Z");
+  const inicio = dia1 + HORA_INICIO_ARG * 3600000;
+  const fin = dia1 + (h.EVENT_DAYS - 1) * 86400000 + HORA_FIN_ARG * 3600000;
   return { inicio: inicio, fin: fin };
 }
 
