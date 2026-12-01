@@ -1512,6 +1512,13 @@
     #tienda .sec-body:has(> .rk:not([hidden])) .card .card-body .btn { grid-column: 1; grid-row: auto; width: 100% !important; min-width: 0 !important; }
   }
 </style>
+<style id="sonidos-todos">
+    #sonidos .son-mas { display: none; }
+    @media (max-width: 760px) {
+      #sonidos ol:not(.todos) li:nth-child(n+21) { display: none; }
+      #sonidos .son-mas { display: flex; width: 100%; min-height: 48px; margin-top: 10px; justify-content: center; }
+    }
+</style>
 </head>
 <body>
 
@@ -1795,6 +1802,7 @@
         <div class="sec-h"><h2 id="sonidos-h">Sonidos</h2></div>
         <p class="sec-p">Con los puntos del canal de Twitch: canjeá «Sonido» y escribí el número. Tocá uno para escucharlo.</p>
         <ol id="son-lista"></ol>
+        <button class="btn ghost son-mas" type="button" id="son-mas" aria-expanded="false" aria-controls="son-lista">Ver los 74 sonidos</button>
       </section>
 
       <!-- PREGUNTAS FRECUENTES (FAQ) -->
@@ -2674,7 +2682,7 @@
   <script id="sonidos-js">
   /* Mismo orden que Overlays/Sonidos/widget.js y sonidos.html: el número es lo que se escribe en el canje */
   (function () {
-    var SONIDOS = [["FAAAH","faaah"],["Love meee","love-meee"],["Noooo","noooo"],["No rendís","no-rendis"],["Qué mandan chicos","que-mandan-chicos"],["Buenardo","buenardo"],["Caño de metal","cano-de-metal"],["Qué bendición","que-bendicion"],["Metal Gear","metal-gear"],["Bruh","bruh"],["Emotional damage","emotional-damage"],["Error de Windows","error-windows"],["Vine boom","vine-boom"],["Get out","get-out"],["Andá pa allá bobo","anda-pa-alla-bobo"],["Basta chicos","basta-chicos"],["Miameee","miameee"],["Trombón triste","trombon-triste"],["Oof","oof"],["Wow","wow"]];
+    var SONIDOS = [["FAAAH","faaah"],["Love meee","love-meee"],["Noooo","noooo"],["No rendís","no-rendis"],["Qué mandan chicos","que-mandan-chicos"],["Buenardo","buenardo"],["Caño de metal","cano-de-metal"],["Qué bendición","que-bendicion"],["Metal Gear","metal-gear"],["Bruh","bruh"],["Emotional damage","emotional-damage"],["Error de Windows","error-windows"],["Vine boom","vine-boom"],["Get out","get-out"],["Andá pa allá bobo","anda-pa-alla-bobo"],["Basta chicos","basta-chicos"],["Miameee","miameee"],["Trombón triste","trombon-triste"],["Oof","oof"],["Wow","wow"],["Mantecoño","mantecono"],["Galera","galera"],["Hablás mucho","hablas-mucho"],["Tu pintaste esto","tu-pintaste-esto"],["Pefeto caballero","pefeto-caballero"],["Bueeenas","bueeenas"],["No puede hacer tanto calor","no-puede-hacer-tanto-calor"],["Para qué te traje","para-que-te-traje"],["No lo sé, Rick","no-lo-se-rick"],["Se pudrió todo","se-pudrio-todo"],["Re loco","re-loco"],["Ponele voluntad","ponele-voluntad"],["Qué difícil me la pusiste","que-dificil-me-la-pusiste"],["Van a sortear el chancho","van-a-sortear-el-chancho"],["Falta envido y truco","falta-envido-y-truco"],["Hacelo, Cuevas","hacelo-cuevas"],["Llegaste justo, Peter","llegaste-justo-peter"],["Crónica TV","cronica-tv"],["Tienen que estar tranquilos","tienen-que-estar-tranquilos"],["Genio","genio"],["Andá a laburar","anda-a-laburar"],["Chau, chau","chau-chau"],["Te pintaron pajaritos","te-pintaron-pajaritos"],["Boee","boee"],["Siuuu","siuuu"],["Bokita","bokita"],["Nashe","nashe"],["Risa de Teemo","risa-de-teemo"],["Wasted","wasted"],["Fail de Bob Esponja","fail-de-bob-esponja"],["Violín triste","violin-triste"],["Hámster triste","hamster-triste"],["Grillos","grillos"],["Respuesta incorrecta","respuesta-incorrecta"],["Windows apagándose","windows-apagandose"],["Dirigido por Robert","dirigido-por-robert"],["A mimir","a-mimir"],["Misión cumplida","mision-cumplida"],["Bocina","bocina"],["John Cena","john-cena"],["Aplausos","aplausos"],["Risas de tele","risas-de-tele"],["Wow de anime","wow-de-anime"],["Sorpresa","sorpresa"],["Illuminati","illuminati"],["FBI, open up","fbi-open-up"],["Among Us","among-us"],["Bonk","bonk"],["Aviso de Discord","aviso-de-discord"],["Gato riéndose","gato-riendose"],["Campanazo grave","campanazo-grave"],["Corré","corre"],["Explosión","explosion"],["Eso es todo, amigos","eso-es-todo-amigos"]];
     var lista = document.getElementById("son-lista"), audio = null, activo = null;
     if (!lista) { return; }
     function parar() {
@@ -2706,6 +2714,15 @@
       li.appendChild(b);
       lista.appendChild(li);
     });
+    var mas = document.getElementById("son-mas");
+    if (mas) {
+      mas.addEventListener("click", function () {
+        var abierto = lista.classList.toggle("todos");
+        mas.textContent = abierto ? "Ver menos" : "Ver los " + SONIDOS.length + " sonidos";
+        mas.setAttribute("aria-expanded", String(abierto));
+        if (!abierto) { document.getElementById("sonidos").scrollIntoView({ block: "start" }); }
+      });
+    }
   })();
   </script>
 <script id="rk-js">
