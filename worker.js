@@ -137,6 +137,10 @@ function argDay(offset) {
   return new Date(Date.now() - 3 * 3600000 + (offset || 0) * 86400000).toISOString().slice(0, 10);
 }
 function dayIndex(day) { return Math.round((Date.parse(day) - Date.parse(EVENT_START)) / 86400000); }
+// El día del !presente (y del ticket por 3 predicciones) cambia a las 06:00 de Argentina:
+// un directo que pasa la medianoche cuenta como un solo día.
+const CORTE_DIA_ARG = 6;
+function diaDeJuego(ms) { return new Date(ms - (3 + CORTE_DIA_ARG) * 3600000).toISOString().slice(0, 10); }
 function plain(body, status) {
   return new Response(body, {
     status: status || 200,
@@ -208,7 +212,7 @@ async function presente(url, env) {
   const user = cleanUser(url.searchParams.get("user"));
   if (!user) { return plain("No pude leer tu usuario, probá de nuevo"); }
 
-  const today = argDay(0);
+  const today = diaDeJuego(Date.now());
   const idx = dayIndex(today);
   if (idx < 0) { return plain("@" + user + " el torneo empieza el 30/11, ahí arranca el !presente"); }
   if (idx >= EVENT_DAYS) { return plain("@" + user + " el torneo ya terminó, gracias por acompañar"); }
@@ -219,7 +223,7 @@ async function presente(url, env) {
     return plain("@" + user + " ya registraste tu presente hoy ✅ · racha: " + before.streak + " · tickets: " + totalOf(before));
   }
   const rec = JSON.parse(JSON.stringify(before));
-  rec.streak = before.last === argDay(-1) ? before.streak + 1 : 1;
+  rec.streak = before.last === diaDeJuego(Date.now() - 86400000) ? before.streak + 1 : 1;
   rec.last = today;
   const week = Math.floor(idx / 7) + 1;
   rec.w[week] = (rec.w[week] || 0) + 1;
@@ -311,7 +315,7 @@ async function ticketsList(url, env) {
 /* Lo que necesita tickets-auto.js de este archivo (para no duplicar la lógica de tickets) */
 const HELPERS = {
   EVENT_START: EVENT_START, EVENT_DAYS: EVENT_DAYS,
-  dayIndex: dayIndex, cleanUser: cleanUser, same: same,
+  dayIndex: dayIndex, diaDeJuego: diaDeJuego, cleanUser: cleanUser, same: same,
   loadRec: loadRec, saveRec: saveRec, sePoints: sePoints, kvPut: kvPut, plain: plain
 };
 

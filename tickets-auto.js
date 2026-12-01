@@ -231,7 +231,7 @@ async function procesarPredicciones(env, h, prueba, informe) {
     const cuando = p.ended_at || p.created_at;
     const ts = Date.parse(cuando);
     if (!(ts >= v.inicio && ts <= v.fin)) { continue; }
-    const day = argDayOf(cuando);
+    const day = h.diaDeJuego(ts);   // el día cambia a las 06:00 ARG, igual que el !presente
     const idx = h.dayIndex(day);
     if (idx < 0 || idx >= h.EVENT_DAYS) { continue; }
     const clave = "pred:" + p.id;
