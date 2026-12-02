@@ -16,7 +16,7 @@
    (se escribe solo si cambia, y una vez por día). */
 import { RONDAS, preguntasDe, tramoDe } from "./pickem.js";
 
-export const INICIO = Date.parse("2026-11-30T21:00:00Z");       // 30/11 18:00 ARG
+export const INICIO = Date.parse("2026-11-30T20:00:00Z");       // 30/11 17:00 ARG (el torneo arrancó a las 17:00, soloboom.net)
 export const FIN = Date.parse("2026-12-20T21:00:00Z");          // 20/12 18:00 ARG
 // Partidas que cuentan en cada ronda: desde que cierra para responder hasta el domingo
 export const TRAMOS = {
