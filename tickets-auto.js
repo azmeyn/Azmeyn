@@ -9,8 +9,8 @@
 
    2) PREDICCIONES: le pide al Worker panel-stream-azmeyn (por un enlace interno entre Workers,
       "service binding", que no se puede usar desde internet) las predicciones de Twitch ya
-      resueltas. A cada persona que acertó le suma +200 puntos en StreamElements y, cuando junta
-      3 aciertos en el mismo día (hora ARG), 1 ticket (máximo 1 por día).
+      resueltas. A cada persona que acertó le suma +75 puntos en StreamElements y, cuando junta
+      3 aciertos en el mismo día (hora ARG), 1 ticket y +250 puntos más (máximo 1 por día).
 
    3) SUBS: cada domingo a las 12:00 ARG suma +2 tickets de esa semana a cada sub actual de Twitch
       (una vez por semana y por persona).
@@ -31,7 +31,8 @@ const SE_API = "https://api.streamelements.com/kappa/v2";
 const ITEM_TICKET = "ticket";      // nombre del ítem en la tienda de StreamElements
 const COSTO_TICKET = 800;
 const TOPE_CANJE_SEMANA = 3;
-const PTS_ACIERTO = 200;
+const PTS_ACIERTO = 75;            // por cada predicción acertada (antes 200; bajado el 2/12 a pedido de Maxi)
+const PTS_BONO_TRES = 250;         // extra en el tercer acierto del día (se paga junto con el ticket, una vez por día)
 const ACIERTOS_PARA_TICKET = 3;
 const VENTANA_HORAS = 48;          // cuánto para atrás mira el Activity feed en cada vuelta
 const CANJES_POR_PEDIDO = 500;     // el máximo que acepta StreamElements en un pedido
@@ -235,7 +236,7 @@ async function procesarPredicciones(env, h, prueba, informe) {
     const idx = h.dayIndex(day);
     if (idx < 0 || idx >= h.EVENT_DAYS) { continue; }
     const clave = "pred:" + p.id;
-    const estado = Object.assign({ hechos: [], pagando: [], pagados: [], revisar: [], completa: false },
+    const estado = Object.assign({ hechos: [], pagando: [], pagados: [], revisar: [], bono: [], completa: false },
       (await env.CHECKINS.get(clave, "json")) || {});
     if (estado.completa) { continue; }
     const guardar = function () {
@@ -270,7 +271,7 @@ async function procesarPredicciones(env, h, prueba, informe) {
         pd.ids = (pd.ids || []).concat(marca).slice(-30);
         let ticket = false;
         if (pd.n >= ACIERTOS_PARA_TICKET && !pd.t) { pd.t = true; ticket = true; }
-        if (ticket) { resumen.tickets.push(user); }
+        if (ticket) { resumen.tickets.push(user); if (estado.bono.indexOf(user) < 0) { estado.bono.push(user); } }
         if (prueba) { simulados[sim] = pd; continue; }
         rec.pd = pd;
         if (ticket) { rec.w[week] = (rec.w[week] || 0) + 1; }
@@ -280,11 +281,11 @@ async function procesarPredicciones(env, h, prueba, informe) {
     }
     if (prueba) { informe.predicciones.procesadas.push(resumen); continue; }
 
-    // Paso 2: pagar los +200. Antes de pagar se anota a quiénes ("pagando") y después cómo salió:
+    // Paso 2: pagar los puntos (75, y 75 + 250 a quien con esta llegó a 3 aciertos en el día, en un solo pago). Antes de pagar se anota a quiénes ("pagando") y después cómo salió:
     // dos escrituras por predicción. Si una vuelta se corta en el medio, no se vuelve a pagar a
     // ciegas: esos nombres quedan en "revisar" para mirarlos a mano.
     if (estado.pagando.length) {
-      aRevisar(informe, "los +200 de " + estado.pagando.join(", ") + " (una vuelta se cortó mientras pagaba)");
+      aRevisar(informe, "los puntos de " + estado.pagando.join(", ") + " (una vuelta se cortó mientras pagaba)");
       estado.revisar = estado.revisar.concat(estado.pagando);
       estado.pagando = [];
     }
@@ -295,17 +296,17 @@ async function procesarPredicciones(env, h, prueba, informe) {
       await guardar();
       for (const user of pendientes) {
         try {
-          await h.sePoints(env, user, PTS_ACIERTO);
+          await h.sePoints(env, user, PTS_ACIERTO + (estado.bono.indexOf(user) >= 0 ? PTS_BONO_TRES : 0));
           estado.pagados.push(user);
         } catch (e) {
           if (contestoQueNo(e)) {
             // StreamElements contestó que no: se puede reintentar sin riesgo de pagar dos veces
             faltan = true;
-            informe.errores.push("no pude sumar +200 a " + user + " (se reintenta en la próxima vuelta)");
+            informe.errores.push("no pude sumar los puntos a " + user + " (se reintenta en la próxima vuelta)");
           } else {
             // Sin respuesta no se sabe si sumó o no: mejor revisarlo a mano que pagar doble
             estado.revisar.push(user);
-            aRevisar(informe, "los +200 de " + user + " (StreamElements no contestó)");
+            aRevisar(informe, "los puntos de " + user + " (StreamElements no contestó)");
           }
         }
       }
