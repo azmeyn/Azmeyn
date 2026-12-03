@@ -1445,7 +1445,7 @@
 </style>
 <style id="sonidos-canjes">
     /* Sonidos del canje de Twitch: se tocan para escucharlos */
-    #sonidos .son-h { margin: 24px 0 0; font: 800 20px/1.2 var(--font-display); }
+    #sonidos .son-h { margin: 28px 0 6px; font: 800 20px/1.2 var(--font-display); scroll-margin-top: 120px; }
     #sonidos .son-h + ol { margin-top: 12px; }
     #sonidos ol { list-style: none; margin: 22px 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
     #sonidos button { width: 100%; height: 100%; min-height: 48px; display: grid; grid-template-columns: 40px minmax(0, 1fr); align-items: center; gap: 8px; padding: 10px; text-align: left; font: 700 14px/1.25 var(--font-body); color: var(--fg); background: #1C1F23; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; }
@@ -1518,7 +1518,7 @@
     #sonidos .son-mas { display: none; }
     @media (max-width: 760px) {
       #sonidos ol:not(.todos) li:nth-child(n+21) { display: none; }
-      #sonidos .son-mas { display: flex; width: 100%; min-height: 48px; margin-top: 10px; justify-content: center; }
+      #sonidos .son-mas { display: flex; width: 100%; height: auto; min-height: 48px; margin-top: 10px; justify-content: center; }
     }
 </style>
 </head>
@@ -1804,11 +1804,12 @@
       <section id="sonidos" aria-labelledby="sonidos-h">
         <div class="sec-h"><h2 id="sonidos-h">Sonidos</h2></div>
         <p class="sec-p">Escribí !s y el número en el chat de Twitch. Es gratis. Tocá uno para escucharlo.</p>
-        <h3 class="son-h">Momo</h3>
-        <ol id="son-momo"></ol>
-        <h3 class="son-h">Los demás</h3>
         <ol id="son-lista"></ol>
-        <button class="btn ghost son-mas" type="button" id="son-mas" aria-expanded="false" aria-controls="son-lista">Ver los 105 sonidos</button>
+        <button class="btn ghost son-mas" type="button" id="son-mas" aria-expanded="false" aria-controls="son-lista">Ver los 89 sonidos</button>
+        <h3 class="son-h" id="son-momo-h">Momo</h3>
+        <p class="sec-p">Estos van con !m y su número.</p>
+        <ol id="son-momo"></ol>
+        <button class="btn ghost son-mas" type="button" id="son-mas-momo" aria-expanded="false" aria-controls="son-momo">Ver los 31 del Momo</button>
       </section>
 
       <!-- PREGUNTAS FRECUENTES (FAQ) -->
@@ -2708,17 +2709,17 @@
   })();
   </script>
   <script id="sonidos-js">
-  /* Mismo orden que Overlays/Sonidos/widget.js y sonidos.html: el número es lo que se escribe en el canje */
+  /* Mismo orden que Overlays/Sonidos/widget.js y sonidos.html: el número es lo que se escribe en el chat */
   (function () {
-    var SONIDOS = [["FAAAH","faaah"],["Love meee","love-meee"],["Noooo","noooo"],["No rendís","no-rendis"],["Qué mandan chicos","que-mandan-chicos"],["Buenardo","buenardo"],["Caño de metal","cano-de-metal"],["Qué bendición","que-bendicion"],["Metal Gear","metal-gear"],["Bruh","bruh"],["Emotional damage","emotional-damage"],["Error de Windows","error-windows"],["Vine boom","vine-boom"],["Get out","get-out"],["Andá pa allá bobo","anda-pa-alla-bobo"],["Basta chicos","basta-chicos"],["Miameee","miameee"],["Trombón triste","trombon-triste"],["Oof","oof"],["Wow","wow"],["Mantecoño","mantecono"],["Galera","galera"],["Hablás mucho","hablas-mucho"],["Tu pintaste esto","tu-pintaste-esto"],["Pefeto caballero","pefeto-caballero"],["Bueeenas","bueeenas"],["No puede hacer tanto calor","no-puede-hacer-tanto-calor"],["Para qué te traje","para-que-te-traje"],["No lo sé, Rick","no-lo-se-rick"],["Se pudrió todo","se-pudrio-todo"],["Re loco","re-loco"],["Ponele voluntad","ponele-voluntad"],["Qué difícil me la pusiste","que-dificil-me-la-pusiste"],["Van a sortear el chancho","van-a-sortear-el-chancho"],["Falta envido y truco","falta-envido-y-truco"],["Hacelo, Cuevas","hacelo-cuevas"],["Llegaste justo, Peter","llegaste-justo-peter"],["Crónica TV","cronica-tv"],["Tienen que estar tranquilos","tienen-que-estar-tranquilos"],["Genio","genio"],["Andá a laburar","anda-a-laburar"],["Chau, chau","chau-chau"],["Te pintaron pajaritos","te-pintaron-pajaritos"],["Boee","boee"],["Siuuu","siuuu"],["Bokita","bokita"],["Nashe","nashe"],["Risa de Teemo","risa-de-teemo"],["Wasted","wasted"],["Fail de Bob Esponja","fail-de-bob-esponja"],["Violín triste","violin-triste"],["Hámster triste","hamster-triste"],["Grillos","grillos"],["Respuesta incorrecta","respuesta-incorrecta"],["Windows apagándose","windows-apagandose"],["Dirigido por Robert","dirigido-por-robert"],["A mimir","a-mimir"],["Misión cumplida","mision-cumplida"],["Bocina","bocina"],["John Cena","john-cena"],["Aplausos","aplausos"],["Risas de tele","risas-de-tele"],["Wow de anime","wow-de-anime"],["Sorpresa","sorpresa"],["Illuminati","illuminati"],["FBI, open up","fbi-open-up"],["Six seven","six-seven"],["Bonk","bonk"],["Aviso de Discord","aviso-de-discord"],["Gato riéndose","gato-riendose"],["Campanazo grave","campanazo-grave"],["Corré","corre"],["Explosión","explosion"],["Eso es todo, amigos","eso-es-todo-amigos"],["Apoyín","apoyin"],["Se bancó","se-banco"],["Se bancó x3","se-banco-x3"],["Apoyo máximo","apoyo-maximo"],["Lamentable gagá","lamentablemente-gaga"],["Estoy re gagá","estoy-re-gaga"],["Soy malísimo","soy-malisimo"],["Vas a tomar merca","vas-a-tomar-merca"],["Con mi gente no te metés","con-mi-gente-no-te-metes"],["Bebé llorando","bebe-llorando"],["Bebé llorón","bebe-lloron"],["Pipipi del Chavo","pipipi-del-chavo"],["No me tienen paciencia","no-me-tienen-paciencia"],["Mazel tov","mazel-tov"],["Shalom","shalom"],["Shalom de Jim","shalom-de-jim"],["Among Us","among-us"],["Cefalópodo","momo-cefalopodo"],["Se pensaron","momo-se-pensaron"],["Italianos","momo-italianos"],["Querés estar en el stream","momo-queres-estar"],["Para, para, es real","momo-para-es-real"],["Tiro toda la basura","momo-tiro-la-basura"],["No se ve un carajo","momo-no-se-ve"],["Quién te cortó el pelo","momo-pelo"],["Se viene","momo-se-viene"],["Hola a todo el mundo","momo-hola-mundo"],["Hola, hola, hola","momo-hola-hola"],["Yo ya crecí","momo-ya-creci"],["Quien tiene, tiene","momo-quien-tiene"],["Qué manera de estar al pedo","momo-al-pedo"]];
-    var MOMO = ["galera","hablas-mucho","momo-cefalopodo","momo-se-pensaron","momo-italianos","momo-queres-estar","momo-para-es-real","momo-tiro-la-basura","momo-no-se-ve","momo-pelo","momo-se-viene","momo-hola-mundo","momo-hola-hola","momo-ya-creci","momo-quien-tiene","momo-al-pedo"]; /* van en su sección aparte */
+    var SONIDOS = [["FAAAH","faaah"],["Love meee","love-meee"],["Noooo","noooo"],["No rendís","no-rendis"],["Qué mandan chicos","que-mandan-chicos"],["Buenardo","buenardo"],["Caño de metal","cano-de-metal"],["Qué bendición","que-bendicion"],["Metal Gear","metal-gear"],["Bruh","bruh"],["Emotional damage","emotional-damage"],["Error de Windows","error-windows"],["Vine boom","vine-boom"],["Get out","get-out"],["Andá pa allá bobo","anda-pa-alla-bobo"],["Basta chicos","basta-chicos"],["Miameee","miameee"],["Trombón triste","trombon-triste"],["Oof","oof"],["Wow","wow"],["Mantecoño","mantecono"],["Shalom de Jim","shalom-de-jim"],["Among Us","among-us"],["Tu pintaste esto","tu-pintaste-esto"],["Pefeto caballero","pefeto-caballero"],["Bueeenas","bueeenas"],["No puede hacer tanto calor","no-puede-hacer-tanto-calor"],["Para qué te traje","para-que-te-traje"],["No lo sé, Rick","no-lo-se-rick"],["Se pudrió todo","se-pudrio-todo"],["Re loco","re-loco"],["Ponele voluntad","ponele-voluntad"],["Qué difícil me la pusiste","que-dificil-me-la-pusiste"],["Van a sortear el chancho","van-a-sortear-el-chancho"],["Falta envido y truco","falta-envido-y-truco"],["Hacelo, Cuevas","hacelo-cuevas"],["Llegaste justo, Peter","llegaste-justo-peter"],["Crónica TV","cronica-tv"],["Tienen que estar tranquilos","tienen-que-estar-tranquilos"],["Genio","genio"],["Andá a laburar","anda-a-laburar"],["Chau, chau","chau-chau"],["Te pintaron pajaritos","te-pintaron-pajaritos"],["Boee","boee"],["Siuuu","siuuu"],["Bokita","bokita"],["Nashe","nashe"],["Risa de Teemo","risa-de-teemo"],["Wasted","wasted"],["Fail de Bob Esponja","fail-de-bob-esponja"],["Violín triste","violin-triste"],["Hámster triste","hamster-triste"],["Grillos","grillos"],["Respuesta incorrecta","respuesta-incorrecta"],["Windows apagándose","windows-apagandose"],["Dirigido por Robert","dirigido-por-robert"],["A mimir","a-mimir"],["Misión cumplida","mision-cumplida"],["Bocina","bocina"],["John Cena","john-cena"],["Aplausos","aplausos"],["Risas de tele","risas-de-tele"],["Wow de anime","wow-de-anime"],["Sorpresa","sorpresa"],["Illuminati","illuminati"],["FBI, open up","fbi-open-up"],["Six seven","six-seven"],["Bonk","bonk"],["Aviso de Discord","aviso-de-discord"],["Gato riéndose","gato-riendose"],["Campanazo grave","campanazo-grave"],["Corré","corre"],["Explosión","explosion"],["Eso es todo, amigos","eso-es-todo-amigos"],["Apoyín","apoyin"],["Se bancó","se-banco"],["Se bancó x3","se-banco-x3"],["Apoyo máximo","apoyo-maximo"],["Lamentable gagá","lamentablemente-gaga"],["Estoy re gagá","estoy-re-gaga"],["Soy malísimo","soy-malisimo"],["Vas a tomar merca","vas-a-tomar-merca"],["Con mi gente no te metés","con-mi-gente-no-te-metes"],["Bebé llorando","bebe-llorando"],["Bebé llorón","bebe-lloron"],["Pipipi del Chavo","pipipi-del-chavo"],["No me tienen paciencia","no-me-tienen-paciencia"],["Mazel tov","mazel-tov"],["Shalom","shalom"]];
+    var MOMO = [["Galera","galera"],["Hablás mucho","hablas-mucho"],["Cefalópodo","momo-cefalopodo"],["Se pensaron","momo-se-pensaron"],["Italianos","momo-italianos"],["Querés estar en el stream","momo-queres-estar"],["Para, para, es real","momo-para-es-real"],["Tiro toda la basura","momo-tiro-la-basura"],["No se ve un carajo","momo-no-se-ve"],["Quién te cortó el pelo","momo-pelo"],["Se viene","momo-se-viene"],["Hola a todo el mundo","momo-hola-mundo"],["Hola, hola, hola","momo-hola-hola"],["Yo ya crecí","momo-ya-creci"],["Quien tiene, tiene","momo-quien-tiene"],["Qué manera de estar al pedo","momo-al-pedo"],["Para qué quiero colar la carne","momo-colar-la-carne"],["Ay, mentira","momo-ay-mentira"],["El agua está mojada","momo-agua-mojada"],["Los cuernos","momo-los-cuernos"],["Paremos un poco","momo-paremos"],["Era gol","momo-era-gol"],["Hablo de lo que conozco","momo-lo-que-conozco"],["Nunca trabajaste","momo-nunca-trabajaste"],["Pimba","momo-pimba"],["Eso no pasó","momo-eso-no-paso"],["Los fideos","momo-fideos"],["No tenía un peso","momo-ni-un-peso"],["Nenazos","momo-nenazos"],["Te voy a mutear","momo-te-muteo"],["Nooo interminable","momo-nooo"]]; /* números aparte: se piden con !m */
     var lista = document.getElementById("son-lista"), audio = null, activo = null;
     if (!lista) { return; }
     function parar() {
       if (audio) { audio.onended = audio.onerror = null; audio.pause(); audio = null; }
       if (activo) { activo.setAttribute("aria-pressed", "false"); activo = null; }
     }
-    SONIDOS.forEach(function (s, i) {
+    function pintar(sonidos, destino) { sonidos.forEach(function (s, i) {
       var li = document.createElement("li"), b = document.createElement("button"), n = document.createElement("b"), t = document.createElement("span");
       b.type = "button";
       b.setAttribute("aria-pressed", "false");
@@ -2741,17 +2742,24 @@
         if (intento && intento.catch) { intento.catch(function () { if (audio === nuevo) { parar(); } }); }
       });
       li.appendChild(b);
-      (MOMO.indexOf(s[1]) >= 0 ? document.getElementById("son-momo") : lista).appendChild(li);
-    });
-    var mas = document.getElementById("son-mas");
-    if (mas) {
+      destino.appendChild(li);
+    }); }
+    var momo = document.getElementById("son-momo");
+    pintar(SONIDOS, lista);
+    pintar(MOMO, momo);
+    /* En celular se ven 20 de cada lista; el botón abre el resto */
+    function plegar(boton, ol, cerrado, volverA) {
+      var mas = document.getElementById(boton);
+      if (!mas) { return; }
       mas.addEventListener("click", function () {
-        var abierto = lista.classList.toggle("todos");
-        mas.textContent = abierto ? "Ver menos" : "Ver los " + SONIDOS.length + " sonidos";
+        var abierto = ol.classList.toggle("todos");
+        mas.textContent = abierto ? "Ver menos" : cerrado;
         mas.setAttribute("aria-expanded", String(abierto));
-        if (!abierto) { document.getElementById("sonidos").scrollIntoView({ block: "start" }); }
+        if (!abierto) { document.getElementById(volverA).scrollIntoView({ block: "start" }); }
       });
     }
+    plegar("son-mas", lista, "Ver los " + SONIDOS.length + " sonidos", "sonidos");
+    plegar("son-mas-momo", momo, "Ver los " + MOMO.length + " del Momo", "son-momo-h");
   })();
   </script>
 <script id="rk-js">
