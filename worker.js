@@ -127,8 +127,8 @@ async function kickData(env) {
    Si falta algo de esto, solo estos comandos avisan que falta configurar; el resto del sitio anda igual. */
 const EVENT_START = "2026-11-30"; // primer día del torneo (hora de Argentina)
 const EVENT_DAYS = 21;            // 30/11 al 20/12
-const PTS_PRESENTE = 100;
-const PTS_RACHA = 300;            // se suma cada vez que la racha llega a un múltiplo de 3
+const PTS_PRESENTE = 50;
+const PTS_RACHA = 100;            // se suma cada vez que la racha llega a un múltiplo de 3
 const RACHA_CADA = 3;
 const SE_POINTS_URL = "https://api.streamelements.com/kappa/v2/points/";
 
