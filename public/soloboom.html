@@ -1900,15 +1900,15 @@
     { id: "rp", name: "RP y skins" }
   ];
 
-  /* CATÁLOGO. stock: cantidad fija que se muestra en la tarjeta
-     (null = sin límite, 0 = agotado). */
+  /* CATÁLOGO. stock: null = sin límite. En los que tienen número, la página lo reemplaza por el de
+     la tienda de StreamElements (ver leerStock); el escrito acá solo se ve si esa consulta falla. */
   var ITEMS = [
     { id: "flexiones", cat: "directo", name: "25 flexiones", desc: "", cost: 400, stock: null, limit: null },
     { id: "dominadas", cat: "directo", name: "10 dominadas", desc: "", cost: 500, stock: null, limit: null },
     { id: "ticket", cat: "sorteos", name: "Ticket extra de sorteo", desc: "+1 ticket para el sorteo de la semana. También suma para el final.", cost: 800, stock: null, limit: "Hasta 3 por semana" },
     { id: "rol", cat: "comunidad", name: "VIP en Discord", desc: "", cost: 500, stock: null, limit: "1 por persona" },
     { id: "vip", cat: "comunidad", name: "VIP en Twitch", desc: "", cost: 1200, stock: 10, limit: "1 por persona" },
-    { id: "rp5", cat: "rp", name: "Skin de 1.350 RP", desc: "Skin o RP regalado a tu cuenta de LAS (en BR, solo RP).", cost: 5000, stock: 2, limit: "1 por persona" },
+    { id: "rp5", cat: "rp", name: "Skin de 1.350 RP", desc: "Skin o RP regalado a tu cuenta de LAS (en BR, solo RP).", cost: 5000, stock: 1, limit: "1 por persona" },
     { id: "skin10", cat: "rp", name: "Skin de 1.820 RP", desc: "Skin o RP de mayor valor regalado a tu cuenta de LAS (en BR, solo RP).", cost: 10000, stock: 2, limit: "1 por persona", major: true }
   ];
 
@@ -2544,6 +2544,29 @@
   renderDrawStates();
   renderChips();
   renderShop();
+
+  /* Stock en vivo: StreamElements lo descuenta solo con cada !canjear y acá se lee de su tienda,
+     que es pública y no pide clave. Si la consulta falla, queda el número del catálogo. */
+  var TIENDA = "https://api.streamelements.com/kappa/v2/store/60a58088408816f551193505/items";
+  function leerStock() {
+    if (!window.fetch || document.hidden) { return; }
+    fetch(TIENDA, { cache: "no-store" }).then(function (r) { if (!r.ok) { throw new Error("http " + r.status); } return r.json(); }).then(function (lista) {
+      var cambio = false;
+      lista.forEach(function (x) {
+        var q = x.quantity || {};
+        var id = x.bot && x.bot.identifier;
+        if (typeof q.total !== "number" || q.total < 0) { return; } /* -1 = sin límite */
+        var queda = q.current > 0 ? q.current : 0; /* agotado: puede venir sin "current" */
+        ITEMS.forEach(function (it) {
+          if (it.id === id && it.stock !== null && it.stock !== queda) { it.stock = queda; cambio = true; }
+        });
+      });
+      if (cambio) { renderShop(); }
+    }).catch(function () {});
+  }
+  leerStock();
+  setInterval(leerStock, 60000);
+  document.addEventListener("visibilitychange", leerStock);
 
   var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   revealOnce((function () {
