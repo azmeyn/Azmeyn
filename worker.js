@@ -130,7 +130,10 @@ const EVENT_DAYS = 21;            // 30/11 al 20/12
 const PTS_PRESENTE = 50;
 const PTS_RACHA = 100;            // se suma cada vez que la racha llega a un múltiplo de 3
 const RACHA_CADA = 3;
-const SE_POINTS_URL = "https://api.streamelements.com/kappa/v2/points/";
+// Tickets mínimos para entrar a un sorteo (clave = número de semana, o "all" para el final con los tres).
+// Semana 2 y final: hace falta tener al menos 2 (pedido de Maxi, 6/12). Los subs entran solos: reciben +2 por semana.
+const MIN_TICKETS_SEMANA = { 2: 2, all: 2 };
+const SE_POINTS_URL ="https://api.streamelements.com/kappa/v2/points/";
 
 function argDay(offset) {
   // Día actual en Argentina (UTC-3) con formato AAAA-MM-DD
@@ -277,6 +280,11 @@ async function ticketsList(url, env) {
   const wk = url.searchParams.get("week") || "all";
   const format = url.searchParams.get("format") || "json";
   const subs = (url.searchParams.get("subs") || "").split(",").map(cleanUser).filter(Boolean);
+  // Mínimo de tickets de la semana para entrar al sorteo semanal (pedido de Maxi, 6/12: en la semana 2,
+  // quien tiene 1 solo ticket no participa). Con &min=N en la dirección se cambia para esa consulta.
+  const minParam = parseInt(url.searchParams.get("min") || "", 10);
+  const minTickets = !isNaN(minParam) && minParam >= 1 ? minParam : (MIN_TICKETS_SEMANA[wk] || 1);
+  let excluidos = 0;
 
   const rows = [];
   let cursor;
@@ -290,7 +298,8 @@ async function ticketsList(url, env) {
       // Sin duplicar a nadie: a los subs ya les suma +2 tickets por semana tickets-auto.js
       const isSub = subs.indexOf(user) >= 0;
       const eff = t;
-      if (t > 0) { rows.push({ user: user, tickets: t, effective: eff, sub: isSub }); }
+      if (t >= minTickets) { rows.push({ user: user, tickets: t, effective: eff, sub: isSub }); }
+      else if (t > 0) { excluidos++; }
     });
     cursor = page.list_complete ? undefined : page.cursor;
   } while (cursor);
@@ -307,7 +316,7 @@ async function ticketsList(url, env) {
       return r.user + "," + r.tickets + "," + r.effective + "," + (r.sub ? "si" : "no");
     }).join("\n"));
   }
-  return new Response(JSON.stringify({ week: wk, participantes: rows.length, rows: rows }, null, 2), {
+  return new Response(JSON.stringify({ week: wk, minimo: minTickets, participantes: rows.length, excluidos_por_minimo: excluidos, rows: rows }, null, 2), {
     headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }
   });
 }
