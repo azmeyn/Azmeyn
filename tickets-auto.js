@@ -10,7 +10,8 @@
    2) PREDICCIONES: le pide al Worker panel-stream-azmeyn (por un enlace interno entre Workers,
       "service binding", que no se puede usar desde internet) las predicciones de Twitch ya
       resueltas. A cada persona que acertó le suma +75 puntos en StreamElements y, cuando junta
-      3 aciertos en el mismo día (hora ARG), 1 ticket y +250 puntos más (máximo 1 por día).
+      3 aciertos SEGUIDOS en el mismo día (hora ARG), 1 ticket y +250 puntos más (máximo 1 por día).
+      Fallar una vuelve la racha a cero; no apostar en una no la corta (Maxi, 4/12).
 
    3) SUBS: cada domingo a las 12:00 ARG suma +2 tickets de esa semana a cada sub actual de Twitch
       (una vez por semana y por persona).
@@ -32,8 +33,8 @@ const ITEM_TICKET = "ticket";      // nombre del ítem en la tienda de StreamEle
 const COSTO_TICKET = 800;
 const TOPE_CANJE_SEMANA = 3;
 const PTS_ACIERTO = 75;            // por cada predicción acertada (antes 200; bajado el 2/12 a pedido de Maxi)
-const PTS_BONO_TRES = 250;         // extra en el tercer acierto del día (se paga junto con el ticket, una vez por día)
-const ACIERTOS_PARA_TICKET = 3;
+const PTS_BONO_TRES = 250;         // extra en el tercer acierto seguido del día (se paga junto con el ticket, una vez por día)
+const ACIERTOS_PARA_TICKET = 3;    // seguidos: un fallo vuelve la cuenta a cero
 const VENTANA_HORAS = 48;          // cuánto para atrás mira el Activity feed en cada vuelta
 const CANJES_POR_PEDIDO = 500;     // el máximo que acepta StreamElements en un pedido
 const TANDA_GRANDE = 100;          // desde acá se pide la tanda siguiente, por si el tope real fuera menor
@@ -236,7 +237,7 @@ async function procesarPredicciones(env, h, prueba, informe) {
     const idx = h.dayIndex(day);
     if (idx < 0 || idx >= h.EVENT_DAYS) { continue; }
     const clave = "pred:" + p.id;
-    const estado = Object.assign({ hechos: [], pagando: [], pagados: [], revisar: [], bono: [], completa: false },
+    const estado = Object.assign({ hechos: [], cortados: [], pagando: [], pagados: [], revisar: [], bono: [], completa: false },
       (await env.CHECKINS.get(clave, "json")) || {});
     if (estado.completa) { continue; }
     const guardar = function () {
@@ -245,16 +246,35 @@ async function procesarPredicciones(env, h, prueba, informe) {
     const week = Math.floor(idx / 7) + 1;
     const ganadores = (p.ganadores || []).map(h.cleanUser)
       .filter(function (u, i, todos) { return u && todos.indexOf(u) === i; });   // sin nombres repetidos
-    const resumen = { titulo: p.title, dia: day, ganadores: ganadores.length, tope10: !!p.tope10, tickets: [] };
+    const resumen = { titulo: p.title, dia: day, ganadores: ganadores.length, tope10: !!p.tope10, tickets: [], cortadas: [] };
     const pendientes = ganadores.filter(function (u) {
       return estado.pagados.indexOf(u) < 0 && estado.revisar.indexOf(u) < 0 && estado.pagando.indexOf(u) < 0;
     });
     // Si hay mucho atrasado, lo que no entra queda entero para la vuelta siguiente (en orden)
     if (!prueba && pagos > 0 && pagos + pendientes.length > MAX_PAGOS_VUELTA) { break; }
 
+    const marca = String(p.id).slice(-8);
+    // Paso 0: el que falló vuelve su racha del día a cero. Se anota en "cortados" aunque no tuviera
+    // racha: si la predicción se vuelve a mirar (pago pendiente), no borra aciertos posteriores.
+    const perdedores = (p.perdedores || []).map(h.cleanUser)
+      .filter(function (u, i, todos) { return u && todos.indexOf(u) === i && ganadores.indexOf(u) < 0; });
+    for (const user of perdedores) {
+      if (estado.cortados.indexOf(user) >= 0) { continue; }
+      const rec = await h.loadRec(env, user);
+      const sim = user + "|" + day;
+      const pd = prueba && simulados[sim] ? simulados[sim] : (rec.pd && rec.pd.day === day ? rec.pd : null);
+      if (pd && pd.n > 0 && (pd.ids || []).indexOf(marca) < 0) {
+        resumen.cortadas.push(user);
+        const nueva = Object.assign({}, pd, { n: 0, ids: (pd.ids || []).concat(marca).slice(-30) });
+        if (prueba) { simulados[sim] = nueva; continue; }
+        rec.pd = nueva;
+        await h.saveRec(env, user, rec);
+      }
+      if (!prueba) { estado.cortados.push(user); }
+    }
+
     // Paso 1: contar el acierto (y el ticket, si corresponde). La ficha recuerda qué predicciones
     // ya contó (pd.ids), así un corte a mitad de camino nunca cuenta dos veces.
-    const marca = String(p.id).slice(-8);
     for (const user of ganadores) {
       if (estado.hechos.indexOf(user) >= 0) { continue; }
       const rec = await h.loadRec(env, user);
