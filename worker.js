@@ -134,6 +134,9 @@ const RACHA_CADA = 3;
 // Semana 2: hace falta tener al menos 2. Final: más de 5, o sea 6 o más en total (pedido de Maxi, 6/12).
 // Los subs reciben +2 por semana, pero para el final igual tienen que llegar a 6.
 const MIN_TICKETS_SEMANA = { 2: 2, all: 6 };
+// Quien ganó el sorteo semanal no entra a los semanales siguientes (clave = semana que ganó).
+// Semana 1 (6/12): kosmiccandy. El sorteo de 520 RP por los 1.100 seguidores no cuenta como semanal.
+const GANADORES_SEMANAL = { 1: ["kosmiccandy"] };
 const SE_POINTS_URL ="https://api.streamelements.com/kappa/v2/points/";
 
 function argDay(offset) {
@@ -286,6 +289,14 @@ async function ticketsList(url, env) {
   const minParam = parseInt(url.searchParams.get("min") || "", 10);
   const minTickets = !isNaN(minParam) && minParam >= 1 ? minParam : (MIN_TICKETS_SEMANA[wk] || 1);
   let excluidos = 0;
+  // Ganadores de semanas anteriores: afuera de los semanales siguientes (&ganadores=1 los vuelve a incluir)
+  const wkNum = parseInt(wk, 10);
+  const ganadoresPrevios = [];
+  if (!isNaN(wkNum) && url.searchParams.get("ganadores") !== "1") {
+    Object.keys(GANADORES_SEMANAL).forEach(function (s) {
+      if (parseInt(s, 10) < wkNum) { GANADORES_SEMANAL[s].forEach(function (u) { ganadoresPrevios.push(u); }); }
+    });
+  }
 
   const rows = [];
   let cursor;
@@ -299,6 +310,7 @@ async function ticketsList(url, env) {
       // Sin duplicar a nadie: a los subs ya les suma +2 tickets por semana tickets-auto.js
       const isSub = subs.indexOf(user) >= 0;
       const eff = t;
+      if (ganadoresPrevios.indexOf(user) >= 0) { return; }
       if (t >= minTickets) { rows.push({ user: user, tickets: t, effective: eff, sub: isSub }); }
       else if (t > 0) { excluidos++; }
     });
@@ -317,7 +329,7 @@ async function ticketsList(url, env) {
       return r.user + "," + r.tickets + "," + r.effective + "," + (r.sub ? "si" : "no");
     }).join("\n"));
   }
-  return new Response(JSON.stringify({ week: wk, minimo: minTickets, participantes: rows.length, excluidos_por_minimo: excluidos, rows: rows }, null, 2), {
+  return new Response(JSON.stringify({ week: wk, minimo: minTickets, ganadores_excluidos: ganadoresPrevios, participantes: rows.length, excluidos_por_minimo: excluidos, rows: rows }, null, 2), {
     headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }
   });
 }
