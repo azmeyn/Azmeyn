@@ -43,6 +43,7 @@ const DIAS_RECUERDO = 70;          // cuánto tiempo se recuerda un canje o pred
 const HORA_INICIO_ARG = 17;        // el torneo arrancó a las 17:00 ARG del primer día (soloboom.net, 30/11)
 const HORA_FIN_ARG = 18;           // cierre del último día, como figura en la web
 const SUBS_TICKETS = 2;            // tickets por semana para cada sub (decisión D3, 25/11)
+const REGALO_TICKETS = 2;          // tickets para quien regala un sub, por cada sub regalado, sin tope (Maxi, 7/12)
 const HORA_SUBS_ARG = 12;          // se suman el domingo de cada semana a esta hora (antes del sorteo)
 const MAX_PAGOS_VUELTA = 30;       // el plan gratis corta a las 50 llamadas externas por vuelta
 const LATIDO_HORAS = 6;         // sin novedades, el informe guardado se renueva como mucho cada tanto (ahorra escrituras de KV)
@@ -95,12 +96,12 @@ function anotarItemIgnorado(informe, item) {
 }
 
 /* ---------------------------------- Canjes ---------------------------------- */
-async function pedirCanjes(env, desdeMs, hastaMs) {
+async function pedirCanjes(env, desdeMs, hastaMs, tipo) {
   const q = new URLSearchParams({
     after: new Date(desdeMs).toISOString(),
     before: new Date(hastaMs).toISOString(),
     limit: String(CANJES_POR_PEDIDO),
-    types: "redemption",
+    types: tipo || "redemption",
     origin: "feed"
   });
   const r = await fetch(SE_API + "/activities/" + encodeURIComponent(env.SE_CHANNEL_ID) + "?" + q, {
@@ -338,6 +339,53 @@ async function procesarPredicciones(env, h, prueba, informe) {
   }
 }
 
+/* ------------------------- Subs regalados: 2 tickets al que regala -------------------------
+   Pedido de Maxi (7/12): por cada sub que alguien regala en Twitch, el que regala suma 2 tickets en
+   la semana en que lo regaló, sin tope. El que recibe el sub no suma por esto (sí tiene sus +2 del
+   domingo como cualquier sub). Se leen del Activity feed de StreamElements (tipo "subscriber" con
+   gifted = true y sender = quien regala). Cada regalo se anota en la ficha de quien regala (rec.gx) para
+   no contarlo dos veces; rec.g guarda cuántos regaló por semana. Ojo: para entrar a un sorteo, quien
+   regala igual tiene que cumplir los presentes mínimos. */
+async function procesarRegalos(env, h, prueba, informe) {
+  const ahora = Date.now();
+  const v = ventana(h);
+  if (ahora < v.inicio) { informe.regalos.nota = "el torneo todavía no empezó"; return; }
+  const desde = Math.max(v.inicio, ahora - VENTANA_HORAS * 3600000);
+  const acts = await pedirCanjes(env, desde, ahora, "subscriber");
+  const porUser = new Map();
+  for (const a of acts) {
+    if (!a || a.type !== "subscriber" || !a.data || a.data.gifted !== true) { continue; }
+    informe.regalos.vistos++;
+    const regala = h.cleanUser(a.data.sender);
+    const recibe = h.cleanUser(a.data.username);
+    const id = String(a._id || "");
+    if (!regala || !id || regala === recibe) { informe.regalos.raros.push({ id: id, regala: a.data.sender || null, recibe: a.data.username || null }); continue; }
+    const ts = Date.parse(a.createdAt);
+    const idx = isNaN(ts) ? -1 : h.dayIndex(argDayOf(a.createdAt));
+    if (!(ts >= v.inicio && ts <= v.fin) || idx < 0 || idx >= h.EVENT_DAYS) { continue; }
+    if (!porUser.has(regala)) { porUser.set(regala, []); }
+    porUser.get(regala).push({ id: id, week: Math.floor(idx / 7) + 1 });
+  }
+  let personas = 0;
+  for (const [user, lista] of porUser) {
+    if (personas >= MAX_PAGOS_VUELTA / 2) { informe.regalos.nota = "quedan regalos para la vuelta siguiente"; break; }
+    const rec = await h.loadRec(env, user);
+    const gx = rec.gx || [];
+    const nuevos = lista.filter(function (x) { return gx.indexOf(x.id) < 0; });
+    if (!nuevos.length) { continue; }
+    personas++;
+    nuevos.forEach(function (x) { informe.regalos.sumados.push({ usuario: user, semana: x.week }); });
+    if (prueba) { continue; }
+    rec.g = Object.assign({ 1: 0, 2: 0, 3: 0 }, rec.g);
+    nuevos.forEach(function (x) {
+      rec.g[x.week] = (rec.g[x.week] || 0) + 1;
+      rec.w[x.week] = (rec.w[x.week] || 0) + REGALO_TICKETS;
+    });
+    rec.gx = gx.concat(nuevos.map(function (x) { return x.id; })).slice(-300);
+    await h.saveRec(env, user, rec);
+  }
+}
+
 /* ---------------------------- Subs: +2 tickets por semana ----------------------------
    Cada domingo del torneo a las 12:00 ARG (antes del sorteo del cierre) le suma +2 tickets
    de esa semana a cada sub actual de Twitch. Una sola vez por semana y por persona: queda
@@ -415,6 +463,7 @@ export async function ticketsAuto(env, h, prueba) {
     canjes: { vistos: 0, sumados: [], devueltos: [], fueraDeFecha: [], raros: [], otrosItems: {} },
     predicciones: { vistas: 0, procesadas: [] },
     subs: { semanas: [], sumados: [], nota: null },
+    regalos: { vistos: 0, sumados: [], raros: [], nota: null },
     errores: [],
     revisar: []
   };
@@ -427,6 +476,7 @@ export async function ticketsAuto(env, h, prueba) {
   try { await procesarCanjes(env, h, prueba, informe); } catch (e) { informe.errores.push("canjes: " + e.message); }
   try { await procesarPredicciones(env, h, prueba, informe); } catch (e) { informe.errores.push("predicciones: " + e.message); }
   try { await procesarSubs(env, h, prueba, informe); } catch (e) { informe.errores.push("subs: " + (e && e.message ? e.message : "sin detalle")); }
+  try { await procesarRegalos(env, h, prueba, informe); } catch (e) { informe.errores.push("regalos: " + (e && e.message ? e.message : "sin detalle")); }
   if (prueba) { await muestra(env, informe); }
   if (!prueba && informe.revisar.length) {
     try {
@@ -439,7 +489,7 @@ export async function ticketsAuto(env, h, prueba) {
     // Se guarda solo si pasó algo, o si el último informe es viejo (así se ve que el cron sigue vivo
     // sin gastar una escritura de KV cada 5 minutos).
     const hubo = informe.canjes.sumados.length || informe.canjes.devueltos.length || informe.canjes.fueraDeFecha.length ||
-      informe.canjes.raros.length || informe.predicciones.procesadas.length || informe.subs.sumados.length || informe.errores.length;
+      informe.canjes.raros.length || informe.predicciones.procesadas.length || informe.subs.sumados.length || informe.regalos.sumados.length || informe.errores.length;
     let viejo = true;
     if (!hubo) {
       const previo = await env.CHECKINS.get("auto:ultimo", "json");
