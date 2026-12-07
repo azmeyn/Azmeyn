@@ -131,8 +131,9 @@ const PTS_PRESENTE = 50;
 const PTS_RACHA = 100;            // se suma cada vez que la racha llega a un múltiplo de 3
 const RACHA_CADA = 3;
 // Tickets mínimos para entrar a un sorteo (clave = número de semana, o "all" para el final con los tres).
-// Semana 2 y final: hace falta tener al menos 2 (pedido de Maxi, 6/12). Los subs entran solos: reciben +2 por semana.
-const MIN_TICKETS_SEMANA = { 2: 2, all: 2 };
+// Semana 2: hace falta tener al menos 2. Final: más de 5, o sea 6 o más en total (pedido de Maxi, 6/12).
+// Los subs reciben +2 por semana, pero para el final igual tienen que llegar a 6.
+const MIN_TICKETS_SEMANA = { 2: 2, all: 6 };
 const SE_POINTS_URL ="https://api.streamelements.com/kappa/v2/points/";
 
 function argDay(offset) {
