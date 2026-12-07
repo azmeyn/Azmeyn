@@ -130,10 +130,11 @@ const EVENT_DAYS = 21;            // 30/11 al 20/12
 const PTS_PRESENTE = 50;
 const PTS_RACHA = 100;            // se suma cada vez que la racha llega a un múltiplo de 3
 const RACHA_CADA = 3;
-// Tickets mínimos para entrar a un sorteo (clave = número de semana, o "all" para el final con los tres).
-// Semana 2: hace falta tener al menos 2. Final: más de 5, o sea 6 o más en total (pedido de Maxi, 6/12).
-// Los subs reciben +2 por semana, pero para el final igual tienen que llegar a 6.
-const MIN_TICKETS_SEMANA = { 2: 2, all: 6 };
+// Presentes mínimos (`!presente` hechos, no tickets) para entrar a un sorteo; clave = semana, o "all" para el final.
+// Pedido de Maxi, 7/12: semanal 2 y 3 = 3 presentes de esa semana; final = 9 presentes en los 21 días.
+// Reemplaza a los mínimos de tickets del 6/12 (2 en el semanal 2, 6 en el final): con presentes ya no hacen falta.
+const PRESENTES_MIN = { 2: 3, 3: 3, all: 9 };
+const MIN_TICKETS_SEMANA = {};   // mínimos de tickets: sin uso (se puede pedir uno con &min=N)
 // Quien ganó el sorteo semanal no entra a los semanales siguientes (clave = semana que ganó).
 // Semana 1 (6/12): kosmiccandy. El sorteo de 520 RP por los 1.100 seguidores no cuenta como semanal.
 const GANADORES_SEMANAL = { 1: ["kosmiccandy"] };
@@ -186,7 +187,8 @@ async function kvPut(env, key, value, opts) {
 async function saveRec(env, user, rec) {
   rec.v = (rec.v || 0) + 1;   // número de versión: sirve para saber qué copia es la más nueva
   // En la metadata va solo lo que usa la lista de tickets (tiene un límite de tamaño chico)
-  await kvPut(env, "u:" + user, JSON.stringify(rec), { metadata: { w: rec.w } });
+  // p = presentes por semana (se cuentan desde el 7/12); la lista de sorteos lo usa para las condiciones
+  await kvPut(env, "u:" + user, JSON.stringify(rec), { metadata: rec.p ? { w: rec.w, p: rec.p } : { w: rec.w } });
 }
 async function sePoints(env, user, amount) {
   const r = await fetch(SE_POINTS_URL + encodeURIComponent(env.SE_CHANNEL_ID) + "/" + encodeURIComponent(user) + "/" + amount, {
@@ -234,6 +236,8 @@ async function presente(url, env) {
   rec.last = today;
   const week = Math.floor(idx / 7) + 1;
   rec.w[week] = (rec.w[week] || 0) + 1;
+  rec.p = Object.assign({}, rec.p);
+  rec.p[week] = (rec.p[week] || 0) + 1;
   const bonus = rec.streak % RACHA_CADA === 0;
   const pts = PTS_PRESENTE + (bonus ? PTS_RACHA : 0);
 
@@ -248,6 +252,8 @@ async function presente(url, env) {
     actual.last = before.last;
     actual.streak = before.streak;
     actual.w[week] = Math.max(0, (actual.w[week] || 0) - 1);
+    actual.p = Object.assign({}, actual.p);
+    actual.p[week] = Math.max(0, (actual.p[week] || 0) - 1);
     await saveRec(env, user, actual);
     return plain("@" + user + " no pude sumar tus puntos ahora, probá de nuevo en un rato");
   }
@@ -288,6 +294,11 @@ async function ticketsList(url, env) {
   // quien tiene 1 solo ticket no participa). Con &min=N en la dirección se cambia para esa consulta.
   const minParam = parseInt(url.searchParams.get("min") || "", 10);
   const minTickets = !isNaN(minParam) && minParam >= 1 ? minParam : (MIN_TICKETS_SEMANA[wk] || 1);
+  // Presentes mínimos (pedido de Maxi, 7/12): semanal 2 y 3 = 3 presentes de esa semana; final = 9 presentes en
+  // los 21 días. Cuentan los `!presente`, no los tickets (&pres=N cambia el mínimo para esa consulta, 0 lo apaga).
+  const presParam = parseInt(url.searchParams.get("pres") || "", 10);
+  const minPres = !isNaN(presParam) && presParam >= 0 ? presParam : (PRESENTES_MIN[wk] || 0);
+  let excluidosPres = 0;
   let excluidos = 0;
   // Ganadores de semanas anteriores: afuera de los semanales siguientes (&ganadores=1 los vuelve a incluir)
   const wkNum = parseInt(wk, 10);
@@ -311,7 +322,19 @@ async function ticketsList(url, env) {
       const isSub = subs.indexOf(user) >= 0;
       const eff = t;
       if (ganadoresPrevios.indexOf(user) >= 0) { return; }
-      if (t >= minTickets) { rows.push({ user: user, tickets: t, effective: eff, sub: isSub }); }
+      // Presentes: de la semana pedida, o en el final los tres tramos juntos. De la semana 1 no se guardó el
+      // conteo (empezó el 7/12): se toma como máximo lo que tiene de tickets esa semana (tope 7) y se marca estimado.
+      const p = rec.p || {};
+      let pres, estimado = false;
+      if (wk === "all") {
+        const p1 = p[1] != null ? p[1] : Math.min(7, rec.w[1] || 0);
+        estimado = p[1] == null && (rec.w[1] || 0) > 0;
+        pres = p1 + (p[2] || 0) + (p[3] || 0);
+      } else {
+        pres = p[wk] || 0;
+      }
+      if (t > 0 && pres < minPres) { excluidosPres++; return; }
+      if (t >= minTickets) { rows.push({ user: user, tickets: t, effective: eff, sub: isSub, presentes: pres, presentes_estimado: estimado }); }
       else if (t > 0) { excluidos++; }
     });
     cursor = page.list_complete ? undefined : page.cursor;
@@ -325,11 +348,11 @@ async function ticketsList(url, env) {
     return plain(lines.join("\n"));
   }
   if (format === "csv") {
-    return plain("usuario,tickets,chances,suscriptor\n" + rows.map(function (r) {
-      return r.user + "," + r.tickets + "," + r.effective + "," + (r.sub ? "si" : "no");
+    return plain("usuario,tickets,chances,suscriptor,presentes\n" + rows.map(function (r) {
+      return r.user + "," + r.tickets + "," + r.effective + "," + (r.sub ? "si" : "no") + "," + r.presentes + (r.presentes_estimado ? "*" : "");
     }).join("\n"));
   }
-  return new Response(JSON.stringify({ week: wk, minimo: minTickets, ganadores_excluidos: ganadoresPrevios, participantes: rows.length, excluidos_por_minimo: excluidos, rows: rows }, null, 2), {
+  return new Response(JSON.stringify({ week: wk, minimo: minTickets, presentes_minimos: minPres, ganadores_excluidos: ganadoresPrevios, participantes: rows.length, excluidos_por_minimo: excluidos, excluidos_por_presentes: excluidosPres, rows: rows }, null, 2), {
     headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }
   });
 }
