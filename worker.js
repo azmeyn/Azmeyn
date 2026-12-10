@@ -390,10 +390,34 @@ async function live(request, env, ctx) {
   return res;
 }
 
+/* Cuántos subs de Twitch hay hoy (solo el número, sin nombres). Lo lee la barra de metas de OBS.
+   La lista sale de panel-stream-azmeyn; se guarda 60 segundos. */
+async function subsTotal(request, env, ctx) {
+  const cache = typeof caches !== "undefined" ? caches.default : null;
+  const key = new Request(new URL(request.url).origin + "/api/subs");
+  if (cache) {
+    const hit = await cache.match(key);
+    if (hit) { return hit; }
+  }
+  let subs = null;
+  try { subs = (await env.PANEL_STREAM.subsActuales()).length; } catch (e) { console.log("subs: " + (e && e.message)); }
+  const res = new Response(JSON.stringify({ subs: subs }), {
+    status: subs === null ? 503 : 200,
+    headers: {
+      "content-type": "application/json; charset=utf-8",
+      "access-control-allow-origin": "*",
+      "cache-control": subs === null ? "no-store" : "public, max-age=0, s-maxage=60"
+    }
+  });
+  if (cache && subs !== null) { ctx.waitUntil(cache.put(key, res.clone())); }
+  return res;
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (url.pathname === "/api/live" && request.method === "GET") { return live(request, env, ctx); }
+    if (url.pathname === "/api/subs" && request.method === "GET") { return subsTotal(request, env, ctx); }
     // Avisos de videos nuevos (ver avisos.js)
     if (url.pathname === "/api/avisar") {
       const r = await handleAvisos(request, env, url);
