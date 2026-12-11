@@ -7,6 +7,8 @@ const total = (f) => f[1] + f[2] + f[3];
 export async function armarTablaTickets(env, h) {
   if (!env.CHECKINS) { return null; }
   const filas = [];
+  // Presentes de las semanas 2 y 3 (usuario -> [semana2, semana3]): la ruleta del sorteo deja entrar a quien tiene 3
+  const presentes = {};
   let cursor;
   do {
     const pagina = await env.CHECKINS.list({ prefix: "u:", cursor: cursor });
@@ -15,13 +17,16 @@ export async function armarTablaTickets(env, h) {
       const w = (k.metadata && k.metadata.w) || {};
       const f = [k.name.slice(2)].concat([1, 2, 3].map((n) => Math.max(0, Math.floor(Number(w[n]) || 0))));
       if (total(f)) { filas.push(f); }
+      const p = (k.metadata && k.metadata.p) || {};
+      const dias = [2, 3].map((n) => Math.max(0, Math.floor(Number(p[n]) || 0)));
+      if (dias[0] || dias[1]) { presentes[f[0]] = dias; }
     }
     cursor = pagina.list_complete ? undefined : pagina.cursor;
   } while (cursor);
   filas.sort((a, b) => total(b) - total(a) || (a[0] < b[0] ? -1 : 1));
   const previa = await env.CHECKINS.get(CLAVE, "json");
-  if (previa && JSON.stringify(previa.filas) === JSON.stringify(filas)) { return previa; }
-  const nueva = { filas: filas, cuando: new Date().toISOString() };
+  if (previa && JSON.stringify(previa.filas) === JSON.stringify(filas) && JSON.stringify(previa.presentes) === JSON.stringify(presentes)) { return previa; }
+  const nueva = { filas: filas, presentes: presentes, cuando: new Date().toISOString() };
   await h.kvPut(env, CLAVE, JSON.stringify(nueva));
   return nueva;
 }
@@ -48,6 +53,7 @@ export async function misTickets(url, env, h) {
 export async function tablaTickets(env) {
   const t = env.CHECKINS ? await env.CHECKINS.get(CLAVE) : null;
   return new Response(t || '{"filas":[]}', {
-    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "public, max-age=60" }
+    // access-control: la ruleta es un archivo en la compu de Maxi y lee esta tabla desde ahí
+    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "public, max-age=60", "access-control-allow-origin": "*" }
   });
 }
