@@ -3,7 +3,7 @@
 
    1) CANJES: lee el Activity feed de StreamElements (con el SE_JWT que ya está cargado) y,
       por cada canje del ítem "ticket" (800 pts), suma 1 ticket en la semana que corresponde.
-      Tope: 6 por semana por persona (antes 3, subido el 11/12). Si alguien pasa el tope, se le devuelven los 800 puntos
+      Sin tope por persona desde el 12/12 (antes 3, y 6 por unas horas). Si se vuelve a poner un tope, a quien lo pase se le devuelven los 800 puntos
       (si StreamElements falla, la devolución se reintenta en la vuelta siguiente).
       Cada canje se anota en el KV para no contarlo dos veces.
 
@@ -31,7 +31,9 @@
 const SE_API = "https://api.streamelements.com/kappa/v2";
 const ITEM_TICKET = "ticket";      // nombre del ítem en la tienda de StreamElements
 const COSTO_TICKET = 800;
-const TOPE_CANJE_SEMANA = 6;      // canjes de ticket por persona y semana (Maxi, 11/12: antes 3)
+let TOPE_CANJE_SEMANA = 0;        // canjes de ticket por persona y semana; 0 = sin límite (Maxi, 12/12: antes 3, después 6)
+// Solo para las pruebas: prueban la devolución de los 800 pts poniendo un tope.
+export function fijarTopeCanjes(n) { TOPE_CANJE_SEMANA = n; }
 const PTS_ACIERTO = 75;            // por cada predicción acertada (antes 200; bajado el 2/12 a pedido de Maxi)
 const PTS_BONO_TRES = 250;         // extra en el tercer acierto seguido del día (se paga junto con el ticket, una vez por día)
 const ACIERTOS_PARA_TICKET = 3;    // seguidos: un fallo vuelve la cuenta a cero
@@ -181,7 +183,7 @@ async function procesarCanjes(env, h, prueba, informe) {
       if (!prueba) { await h.kvPut(env, "canje:" + id, "ok", { expirationTtl: DIAS_RECUERDO * 86400 }); }
       continue;
     }
-    if (rec.c[week] >= TOPE_CANJE_SEMANA) {
+    if (TOPE_CANJE_SEMANA > 0 && rec.c[week] >= TOPE_CANJE_SEMANA) {
       if (!prueba) {
         // Se anota ANTES de devolver, así nunca se devuelve dos veces. Si StreamElements contesta
         // que no, queda para reintentar; si no contesta, queda para revisar a mano.
