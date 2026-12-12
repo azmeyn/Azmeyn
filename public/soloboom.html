@@ -1775,7 +1775,7 @@
           <ul class="tickets">
             <li><span><code>!presente</code> del día</span><span class="val">1 ticket</span></li>
             <li><span>Acertar 3 predicciones seguidas en el mismo día</span><span class="val">1 ticket</span></li>
-            <li><span>Canje de ticket (800 pts, hasta 6 por semana)</span><span class="val">1 ticket</span></li>
+            <li><span>Canje de ticket (800 pts, sin límite)</span><span class="val">1 ticket</span></li>
             <li><span>Mejor clip de la semana (dejá el link en <code>#clips-soloboom</code> del Discord)</span><span class="val">1 ticket</span></li>
             <li><span>Regalar un sub en Twitch (por cada sub regalado, sin tope)</span><span class="val">2 tickets</span></li>
           </ul>
@@ -1822,7 +1822,7 @@
         <div class="faq-list sec-body">
           <details class="faq" name="faq" open>
             <summary><span class="q-n">01</span><h3>¿Puedo tener más de un ticket?</h3><span class="chev" aria-hidden="true"></span></summary>
-            <div class="faq-a"><p>Sí. Sumás con <code>!presente</code> todos los días, acertando 3 predicciones seguidas en el mismo día o canjeando hasta 6 tickets por semana (800 puntos cada uno). El mejor clip de la semana también gana 1.</p></div>
+            <div class="faq-a"><p>Sí. Sumás con <code>!presente</code> todos los días, acertando 3 predicciones seguidas en el mismo día o canjeando todos los tickets que quieras (800 puntos cada uno). El mejor clip de la semana también gana 1.</p></div>
           </details>
           <details class="faq" name="faq">
             <summary><span class="q-n">02</span><h3>¿Cómo canjeo un premio?</h3><span class="chev" aria-hidden="true"></span></summary>
@@ -1915,7 +1915,7 @@
   var ITEMS = [
     { id: "flexiones", cat: "directo", name: "25 flexiones", desc: "", cost: 400, stock: null, limit: null },
     { id: "dominadas", cat: "directo", name: "10 dominadas", desc: "", cost: 500, stock: null, limit: null },
-    { id: "ticket", cat: "sorteos", name: "Ticket extra de sorteo", desc: "+1 ticket para el sorteo de la semana. También suma para el final.", cost: 800, stock: null, limit: "Hasta 6 por semana" },
+    { id: "ticket", cat: "sorteos", name: "Ticket extra de sorteo", desc: "+1 ticket para el sorteo de la semana. También suma para el final.", cost: 800, stock: null, limit: "Sin límite" },
     { id: "rol", cat: "comunidad", name: "VIP en Discord", desc: "", cost: 500, stock: null, limit: "1 por persona" },
     { id: "vip", cat: "comunidad", name: "VIP en Twitch", desc: "", cost: 1200, stock: 10, limit: "1 por persona" },
     { id: "rp5", cat: "rp", name: "Skin de 1.350 RP", desc: "Skin o RP regalado a tu cuenta de LAS (en BR, solo RP).", cost: 5000, stock: 2, limit: "1 por persona", major: true }
