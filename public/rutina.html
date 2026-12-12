@@ -1,70 +1,271 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mi rutina del gym · Azmeyn</title>
-<meta name="description" content="La rutina del gym de Azmeyn: piernas, espalda y bíceps, pecho y hombros.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rutina de azmeyn</title>
+<meta name="description" content="La rutina semanal de gimnasio de Azmeyn: pecho y hombro, espalda y bíceps, piernas, brazos y hombros, con series y repeticiones.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <style>
+@font-face { font-family: "Barlow"; font-weight: 400; font-style: normal; font-display: swap; src: url(/fonts/barlow-latin-400-normal.woff2) format("woff2"); }
 @font-face { font-family: "Barlow"; font-weight: 500; font-style: normal; font-display: swap; src: url(/fonts/barlow-latin-500-normal.woff2) format("woff2"); }
-@font-face { font-family: "Barlow"; font-weight: 700; font-style: normal; font-display: swap; src: url(/fonts/barlow-latin-700-normal.woff2) format("woff2"); }
-:root { --bg:#0b0c10; --panel:#12141a; --line:#363b4b; --fg:#eceef3; --muted:#b4bac8; --accent:#ff3d81; }
-* { box-sizing:border-box; margin:0; }
-body { background:var(--bg); color:var(--fg); font:500 17px/1.4 "Barlow",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; padding:28px 16px 40px; }
-main { max-width:860px; margin:auto; }
-h1 { font-size:34px; font-weight:700; margin-bottom:18px; }
-.tres { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:14px; align-items:start; }
-section { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px 18px; }
-h2 { font-size:14px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:var(--accent); margin-bottom:6px; }
-ul { list-style:none; padding:0; }
-li { padding:10px 0; border-top:1px solid var(--line); font-weight:700; }
-li:first-child { border-top:0; }
-li span { color:var(--muted); font-weight:500; }
-.nota { color:var(--muted); font-size:15px; margin-top:14px; }
-a { display:inline-block; margin-top:14px; color:var(--accent); font-weight:700; text-decoration:none; }
+@font-face { font-family: "Barlow"; font-weight: 600; font-style: normal; font-display: swap; src: url(/fonts/barlow-latin-600-normal.woff2) format("woff2"); }
+@font-face { font-family: "Barlow Condensed"; font-weight: 600; font-style: normal; font-display: swap; src: url(/fonts/barlow-condensed-latin-600-normal.woff2) format("woff2"); }
+@font-face { font-family: "Barlow Condensed"; font-weight: 700; font-style: normal; font-display: swap; src: url(/fonts/barlow-condensed-latin-700-normal.woff2) format("woff2"); }
+:root {
+  --bg: #0e1014;
+  --surface: #171a21;
+  --line: #2a2e39;
+  --text: #eceef3;
+  --muted: #9aa1b0;
+  --accent: #ff6b4a;
+  --display: 'Barlow Condensed', 'Arial Narrow', Impact, sans-serif;
+  --body: 'Barlow', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--body);
+  font-size: 17px;
+  line-height: 1.45;
+}
+.wrap { max-width: 680px; margin: 0 auto; padding: 28px 16px 48px; }
+header { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+h1 {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: clamp(2.4rem, 9vw, 3.4rem);
+  line-height: 1;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+h1 span { color: var(--accent); }
+.rule { margin: 0; color: var(--muted); max-width: 60ch; }
+.rule b { color: var(--text); font-weight: 600; }
+
+nav {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  margin: 0 0 24px;
+}
+nav button {
+  font: inherit;
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 1.05rem;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 9px 0;
+  cursor: pointer;
+}
+nav button:hover { border-color: var(--muted); }
+nav button.today { border-color: var(--accent); color: var(--accent); }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.days { display: flex; flex-direction: column; gap: 16px; }
+.day {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 18px 16px 8px;
+  scroll-margin-top: 12px;
+}
+.day.today { border-color: var(--accent); }
+.day-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; margin-bottom: 6px; }
+.day-head h2 {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 1.9rem;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+.day-head .group { color: var(--muted); font-weight: 500; }
+.pill {
+  display: none;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--bg);
+  background: var(--accent);
+  border-radius: 999px;
+  padding: 2px 10px;
+}
+.day.today .pill { display: inline-block; }
+.sub { margin: 0 0 4px; color: var(--muted); font-size: 0.95rem; }
+
+ol { list-style: none; margin: 0; padding: 0; counter-reset: ex; }
+li {
+  counter-increment: ex;
+  display: grid;
+  grid-template-columns: 1.6rem 1fr auto;
+  gap: 0 8px;
+  align-items: baseline;
+  padding: 11px 0;
+  border-top: 1px solid var(--line);
+}
+li::before {
+  content: counter(ex);
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 1.15rem;
+  color: var(--muted);
+}
+.name { font-weight: 500; }
+.sr {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 1.4rem;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.note {
+  grid-column: 2 / 4;
+  margin-top: 3px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.note.hard { color: var(--bg); background: var(--accent); justify-self: start; border-radius: 4px; padding: 1px 7px; }
+.free { margin: 0; padding: 12px 0 14px; border-top: 1px solid var(--line); }
+
+footer { margin-top: 28px; color: var(--muted); font-size: 0.95rem; display: flex; flex-direction: column; gap: 6px; }
+footer a { color: var(--text); }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 </style>
 </head>
 <body>
-<main>
-<h1>Mi rutina del gym</h1>
-<div class="tres">
-<section>
-<h2>Día 1 · Piernas</h2>
-<ul>
-<li>Péndulo</li>
-<li>Caminata estocada</li>
-<li>Isquios en camilla</li>
-<li>Peso muerto rumano</li>
-<li>Cuádriceps en silla</li>
-<li>Abductor / aductor</li>
-</ul>
-</section>
-<section>
-<h2>Día 2 · Espalda y bíceps</h2>
-<ul>
-<li>Dominadas <span>2 al fallo, pesado</span></li>
-<li>Jalones toma neutra</li>
-<li>Remo T</li>
-<li>Bíceps con barra</li>
-<li>Bíceps con mancuerna</li>
-<li>Dominadas toma supina</li>
-</ul>
-</section>
-<section>
-<h2>Día 3 · Pecho y hombros</h2>
-<ul>
-<li>Pecho plano <span>máquina</span></li>
-<li>Inclinado smith</li>
-<li>Aperturas <span>máquina</span></li>
-<li>Laterales <span>máquina</span></li>
-<li>Press militar <span>máquina</span></li>
-<li>Posteriores <span>máquina</span></li>
-</ul>
-</section>
+<div class="wrap">
+  <header>
+    <h1>Rutina de <span>azmeyn</span></h1>
+    <p class="rule">Casi todo va <b>al fallo o a 1 repetición del fallo (RIR 1)</b>. Pesado quiere decir cerca del tope de carga para esas repeticiones. Los números son series × repeticiones. Todos los días van 2 series de abdominales colgados (elevaciones de piernas).</p>
+  </header>
+
+  <nav aria-label="Días de la semana">
+    <button type="button" data-day="lunes">Lun</button>
+    <button type="button" data-day="martes">Mar</button>
+    <button type="button" data-day="miercoles">Mié</button>
+    <button type="button" data-day="jueves">Jue</button>
+    <button type="button" data-day="viernes">Vie</button>
+    <button type="button" data-day="sabado">Sáb</button>
+    <button type="button" data-day="domingo">Dom</button>
+  </nav>
+
+  <div class="days">
+    <section class="day" id="lunes">
+      <div class="day-head"><h2>Lunes</h2><span class="group">Pecho y hombro</span><span class="pill">Hoy</span></div>
+      <ol>
+        <li><span class="name">Press plano en Smith</span><span class="sr">3×8</span><span class="note hard">Bien pesado</span></li>
+        <li><span class="name">Press inclinado en Smith</span><span class="sr">3×8</span><span class="note hard">Bien pesado</span></li>
+        <li><span class="name">Pec deck</span><span class="sr">3×8-12</span><span class="note">Pesado</span></li>
+        <li><span class="name">Elevaciones laterales</span><span class="sr">3×8</span><span class="note">Pesado</span></li>
+        <li><span class="name">Posteriores cruzados en polea</span><span class="sr">3×8-12</span></li>
+        <li><span class="name">Abdominales colgados, elevaciones de piernas</span><span class="sr">2 series</span></li>
+      </ol>
+    </section>
+
+    <section class="day" id="martes">
+      <div class="day-head"><h2>Martes</h2><span class="group">Espalda y bíceps</span><span class="pill">Hoy</span></div>
+      <ol>
+        <li><span class="name">Dominadas con lastre</span><span class="sr">3×6-8</span></li>
+        <li><span class="name">Remo T</span><span class="sr">3×6-8</span><span class="note">Pesado</span></li>
+        <li><span class="name">Remo con agarre neutro</span><span class="sr">3×8</span><span class="note">Pesado</span></li>
+        <li><span class="name">Remo bajo</span><span class="sr">3×12</span></li>
+        <li><span class="name">Banco Scott a un brazo con mancuerna</span><span class="sr">3×6-8</span><span class="note">Pesado</span></li>
+        <li><span class="name">Curl Bayesian doble en polea</span><span class="sr">3×8-12</span></li>
+        <li><span class="name">Abdominales colgados, elevaciones de piernas</span><span class="sr">2 series</span></li>
+      </ol>
+    </section>
+
+    <section class="day" id="miercoles">
+      <div class="day-head"><h2>Miércoles</h2><span class="group">Piernas</span><span class="pill">Hoy</span></div>
+      <ol>
+        <li><span class="name">Sentadilla péndulo</span><span class="sr">3×8</span><span class="note hard">Muy pesado</span></li>
+        <li><span class="name">Prensa</span><span class="sr">3×8</span><span class="note hard">Muy pesado</span></li>
+        <li><span class="name">Sentadilla búlgara en Smith, unilateral</span><span class="sr">3×8</span><span class="note">Pesado</span></li>
+        <li><span class="name">Silla de isquios</span><span class="sr">3×8-12</span><span class="note">Pesado</span></li>
+        <li><span class="name">Silla de cuádriceps</span><span class="sr">3×12-20</span></li>
+        <li><span class="name">Aductores y abductores</span><span class="sr">3×8-12</span></li>
+        <li><span class="name">Gemelos</span><span class="sr">3×12</span></li>
+        <li><span class="name">Abdominales colgados, elevaciones de piernas</span><span class="sr">2 series</span></li>
+      </ol>
+    </section>
+
+    <section class="day" id="jueves">
+      <div class="day-head"><h2>Jueves</h2><span class="group">Brazos</span><span class="pill">Hoy</span></div>
+      <p class="sub">Bíceps y tríceps alternados. Todo 3×8, menos los abdominales.</p>
+      <ol>
+        <li><span class="name">Curl de bíceps en máquina</span><span class="sr">3×8</span></li>
+        <li><span class="name">Tríceps en polea</span><span class="sr">3×8</span></li>
+        <li><span class="name">Curl martillo</span><span class="sr">3×8</span></li>
+        <li><span class="name">Tríceps en polea de espaldas, por encima de la cabeza</span><span class="sr">3×8</span></li>
+        <li><span class="name">Curl Bayesian doble en polea</span><span class="sr">3×8</span></li>
+        <li><span class="name">Abdominales colgados, elevaciones de piernas</span><span class="sr">2 series</span></li>
+      </ol>
+    </section>
+
+    <section class="day" id="viernes">
+      <div class="day-head"><h2>Viernes</h2><span class="group">Hombros</span><span class="pill">Hoy</span></div>
+      <ol>
+        <li><span class="name">Press militar en Smith o parado</span><span class="sr">3×8</span><span class="note">Pesado</span></li>
+        <li><span class="name">Elevaciones laterales</span><span class="sr">3×8</span><span class="note">Pesado</span></li>
+        <li><span class="name">Posteriores en polea</span><span class="sr">3×8-12</span></li>
+        <li><span class="name">Elevaciones laterales sentado</span><span class="sr">3×15-20</span><span class="note">Liviano</span></li>
+        <li><span class="name">Abdominales colgados, elevaciones de piernas</span><span class="sr">2 series</span></li>
+      </ol>
+    </section>
+
+    <section class="day" id="sabado">
+      <div class="day-head"><h2>Sábado</h2><span class="group">Libre</span><span class="pill">Hoy</span></div>
+      <p class="free">Lo que pinte: un poco más de pecho, de hombro, de bíceps y de espalda. Más 2 series de abdominales colgados (elevaciones de piernas).</p>
+    </section>
+
+    <section class="day" id="domingo">
+      <div class="day-head"><h2>Domingo</h2><span class="group">Descanso</span><span class="pill">Hoy</span></div>
+      <p class="free">Sin entrenamiento.</p>
+    </section>
+  </div>
+
+  <footer>
+    <span>Entreno entre directos. Me ves en <a href="https://kick.com/azmeyn">kick.com/azmeyn</a> y en <a href="https://www.twitch.tv/azmeyn">twitch.tv/azmeyn</a>.</span>
+  </footer>
 </div>
-<p class="nota">Aparte: gemelos, trapecio y antebrazo.</p>
-<a href="/">azmeyn.com</a>
-</main>
+
+<script>
+(function () {
+  var map = { Monday: 'lunes', Tuesday: 'martes', Wednesday: 'miercoles', Thursday: 'jueves', Friday: 'viernes', Saturday: 'sabado', Sunday: 'domingo' };
+  var today = null;
+  try {
+    var w = new Intl.DateTimeFormat('en-US', { weekday: 'long', timeZone: 'America/Argentina/Buenos_Aires' }).format(new Date());
+    today = map[w] || null;
+  } catch (e) {}
+  if (today) {
+    var card = document.getElementById(today);
+    if (card) card.classList.add('today');
+    var btn = document.querySelector('nav button[data-day="' + today + '"]');
+    if (btn) btn.classList.add('today');
+  }
+  document.querySelectorAll('nav button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var el = document.getElementById(b.getAttribute('data-day'));
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+})();
+</script>
 </body>
 </html>
