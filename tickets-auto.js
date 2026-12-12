@@ -3,7 +3,7 @@
 
    1) CANJES: lee el Activity feed de StreamElements (con el SE_JWT que ya está cargado) y,
       por cada canje del ítem "ticket" (800 pts), suma 1 ticket en la semana que corresponde.
-      Tope: 3 por semana por persona. Si alguien pasa el tope, se le devuelven los 800 puntos
+      Tope: 6 por semana por persona (antes 3, subido el 11/12). Si alguien pasa el tope, se le devuelven los 800 puntos
       (si StreamElements falla, la devolución se reintenta en la vuelta siguiente).
       Cada canje se anota en el KV para no contarlo dos veces.
 
@@ -31,7 +31,7 @@
 const SE_API = "https://api.streamelements.com/kappa/v2";
 const ITEM_TICKET = "ticket";      // nombre del ítem en la tienda de StreamElements
 const COSTO_TICKET = 800;
-const TOPE_CANJE_SEMANA = 3;
+const TOPE_CANJE_SEMANA = 6;      // canjes de ticket por persona y semana (Maxi, 11/12: antes 3)
 const PTS_ACIERTO = 75;            // por cada predicción acertada (antes 200; bajado el 2/12 a pedido de Maxi)
 const PTS_BONO_TRES = 250;         // extra en el tercer acierto seguido del día (se paga junto con el ticket, una vez por día)
 const ACIERTOS_PARA_TICKET = 3;    // seguidos: un fallo vuelve la cuenta a cero
