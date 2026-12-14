@@ -272,11 +272,11 @@ async function anotar(url, env) {
   if (!env.CHECKINS) { return plain("!sorteo todavía no está configurado"); }
   const user = cleanUser(url.searchParams.get("user"));
   if (!user) { return plain("No pude leer tu usuario, probá de nuevo"); }
-  if (await env.CHECKINS.get("an:" + user)) { return plain("@" + user + " ya estás anotado ✅ Acordate de estar en el Discord: " + DISCORD); }
+  if (await env.CHECKINS.get("an:" + user)) { return plain("@" + user + " ya estás anotado ✅ Acordate de poner tu nick en #anotados-sorteo del Discord: " + DISCORD); }
   if (Date.now() > ANOTARSE_CIERRE) { return plain("@" + user + " la anotación cerró el 20/12 a las 15:00"); }
   if (!(await env.CHECKINS.get("u:" + user))) { return plain("@" + user + " primero hacé !presente y volvé a escribir !sorteo"); }
   await kvPut(env, "an:" + user, String(Date.now()));
-  return plain("@" + user + " anotado para los sorteos del 20/12 ✅ Además: 3 !presente en la semana (9 para el final) y estar en el Discord: " + DISCORD);
+  return plain("@" + user + " anotado para los sorteos del 20/12 ✅ Falta: tu nick en #anotados-sorteo del Discord (" + DISCORD + ") y 3 !presente en la semana (9 para el final)");
 }
 
 async function ticketAdd(url, env) {
