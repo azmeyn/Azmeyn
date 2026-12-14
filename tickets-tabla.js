@@ -24,9 +24,19 @@ export async function armarTablaTickets(env, h) {
     cursor = pagina.list_complete ? undefined : pagina.cursor;
   } while (cursor);
   filas.sort((a, b) => total(b) - total(a) || (a[0] < b[0] ? -1 : 1));
+  // Quiénes escribieron !sorteo (para el semanal 3 y el final)
+  const anotados = [];
+  let c2;
+  do {
+    const pg = await env.CHECKINS.list({ prefix: "an:", cursor: c2 });
+    for (const k of pg.keys) { anotados.push(k.name.slice(3)); }
+    c2 = pg.list_complete ? undefined : pg.cursor;
+  } while (c2);
+  anotados.sort();
   const previa = await env.CHECKINS.get(CLAVE, "json");
-  if (previa && JSON.stringify(previa.filas) === JSON.stringify(filas) && JSON.stringify(previa.presentes) === JSON.stringify(presentes)) { return previa; }
-  const nueva = { filas: filas, presentes: presentes, cuando: new Date().toISOString() };
+  if (previa && JSON.stringify(previa.filas) === JSON.stringify(filas) && JSON.stringify(previa.presentes) === JSON.stringify(presentes) &&
+      JSON.stringify(previa.anotados) === JSON.stringify(anotados)) { return previa; }
+  const nueva = { filas: filas, presentes: presentes, anotados: anotados, cuando: new Date().toISOString() };
   await h.kvPut(env, CLAVE, JSON.stringify(nueva));
   return nueva;
 }

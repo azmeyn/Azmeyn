@@ -138,6 +138,10 @@ const MIN_TICKETS_SEMANA = {};   // mínimos de tickets: sin uso (se puede pedir
 // Quien ganó el sorteo semanal no entra a los semanales siguientes (clave = semana que ganó).
 // Semana 1 (6/12): kosmiccandy. El sorteo de 520 RP por los 1.100 seguidores no cuenta como semanal.
 const GANADORES_SEMANAL = { 1: ["kosmiccandy"] };
+// !sorteo (pedido de Maxi, 13/12): para el semanal 3 y el final hay que anotarse hasta 4 horas antes del sorteo
+// (19:00 del 20/12) y estar en el Discord (eso se mira a mano antes de entregar el premio).
+const ANOTARSE_CIERRE = Date.parse("2026-12-20T15:00:00-03:00");
+const DISCORD = "discord.gg/wr52zNaXzr";
 const SE_POINTS_URL ="https://api.streamelements.com/kappa/v2/points/";
 
 function argDay(offset) {
@@ -262,6 +266,19 @@ async function presente(url, env) {
     " · tickets: " + totalOf(rec));
 }
 
+// Va en una clave aparte ("an:<usuario>") para que un !presente hecho al mismo tiempo no la pise.
+// No lleva clave: solo anota a quien ya tiene ficha, así desde afuera no se puede llenar el KV con nombres inventados.
+async function anotar(url, env) {
+  if (!env.CHECKINS) { return plain("!sorteo todavía no está configurado"); }
+  const user = cleanUser(url.searchParams.get("user"));
+  if (!user) { return plain("No pude leer tu usuario, probá de nuevo"); }
+  if (await env.CHECKINS.get("an:" + user)) { return plain("@" + user + " ya estás anotado ✅ Acordate de estar en el Discord: " + DISCORD); }
+  if (Date.now() > ANOTARSE_CIERRE) { return plain("@" + user + " la anotación cerró el 20/12 a las 15:00"); }
+  if (!(await env.CHECKINS.get("u:" + user))) { return plain("@" + user + " primero hacé !presente y volvé a escribir !sorteo"); }
+  await kvPut(env, "an:" + user, String(Date.now()));
+  return plain("@" + user + " anotado para los sorteos del 20/12 ✅ Además: 3 !presente en la semana (9 para el final) y estar en el Discord: " + DISCORD);
+}
+
 async function ticketAdd(url, env) {
   const miss = missing(env, ["CHECKINS", "ADMIN_KEY"]);
   if (miss.length) { return plain("Los tickets todavía no están configurados (falta " + miss.join(", ") + ")"); }
@@ -309,6 +326,19 @@ async function ticketsList(url, env) {
     });
   }
 
+  // Semanal 3 y final: solo quien escribió !sorteo (&anotados=0 lo apaga para esa consulta)
+  const pideAnotado = (wk === "3" || wk === "all") && url.searchParams.get("anotados") !== "0";
+  const anotados = new Set();
+  let sinAnotarse = 0;
+  if (pideAnotado) {
+    let c2;
+    do {
+      const pg = await env.CHECKINS.list({ prefix: "an:", cursor: c2 });
+      pg.keys.forEach(function (k) { anotados.add(k.name.slice(3)); });
+      c2 = pg.list_complete ? undefined : pg.cursor;
+    } while (c2);
+  }
+
   const rows = [];
   let cursor;
   do {
@@ -334,6 +364,7 @@ async function ticketsList(url, env) {
         pres = p[wk] || 0;
       }
       if (t > 0 && pres < minPres) { excluidosPres++; return; }
+      if (t > 0 && pideAnotado && !anotados.has(user)) { sinAnotarse++; return; }
       if (t >= minTickets) { rows.push({ user: user, tickets: t, effective: eff, sub: isSub, presentes: pres, presentes_estimado: estimado }); }
       else if (t > 0) { excluidos++; }
     });
@@ -352,7 +383,7 @@ async function ticketsList(url, env) {
       return r.user + "," + r.tickets + "," + r.effective + "," + (r.sub ? "si" : "no") + "," + r.presentes + (r.presentes_estimado ? "*" : "");
     }).join("\n"));
   }
-  return new Response(JSON.stringify({ week: wk, minimo: minTickets, presentes_minimos: minPres, ganadores_excluidos: ganadoresPrevios, participantes: rows.length, excluidos_por_minimo: excluidos, excluidos_por_presentes: excluidosPres, rows: rows }, null, 2), {
+  return new Response(JSON.stringify({ week: wk, minimo: minTickets, presentes_minimos: minPres, ganadores_excluidos: ganadoresPrevios, participantes: rows.length, excluidos_por_minimo: excluidos, excluidos_por_presentes: excluidosPres, excluidos_sin_anotarse: sinAnotarse, rows: rows }, null, 2), {
     headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }
   });
 }
@@ -426,6 +457,7 @@ export default {
     if (request.method === "GET") {
       try {
         if (url.pathname === "/api/presente") { return await presente(url, env); }
+        if (url.pathname === "/api/anotar") { return await anotar(url, env); }
         if (url.pathname === "/api/ticket-add") { return await ticketAdd(url, env); }
         if (url.pathname === "/api/tickets") { return await ticketsList(url, env); }
         if (url.pathname === "/api/tickets-auto") { return await ticketsAutoRuta(url, env, HELPERS); }
