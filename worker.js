@@ -138,9 +138,10 @@ const MIN_TICKETS_SEMANA = {};   // mínimos de tickets: sin uso (se puede pedir
 // Quien ganó el sorteo semanal no entra a los semanales siguientes (clave = semana que ganó).
 // Semana 1 (6/12): kosmiccandy. El sorteo de 520 RP por los 1.100 seguidores no cuenta como semanal.
 const GANADORES_SEMANAL = { 1: ["kosmiccandy"] };
-// !sorteo (pedido de Maxi, 13/12): para el semanal 3 y el final hay que anotarse hasta 4 horas antes del sorteo
-// (19:00 del 20/12) y estar en el Discord (eso se mira a mano antes de entregar el premio).
-const ANOTARSE_CIERRE = Date.parse("2026-12-20T15:00:00-03:00");
+// !participo (pedido de Maxi, 14/12; antes !sorteo hasta las 15:00): para el semanal 3 y el final hay que escribirlo
+// el 20/12 entre las 14:00 y las 19:00 (hora del sorteo) y estar en el Discord (eso se mira a mano antes de entregar).
+const PARTICIPO_ABRE = Date.parse("2026-12-20T14:00:00-03:00");
+const PARTICIPO_CIERRE = Date.parse("2026-12-20T19:00:00-03:00");
 const DISCORD = "discord.gg/wr52zNaXzr";
 const SE_POINTS_URL ="https://api.streamelements.com/kappa/v2/points/";
 
@@ -266,17 +267,18 @@ async function presente(url, env) {
     " · tickets: " + totalOf(rec));
 }
 
-// Va en una clave aparte ("an:<usuario>") para que un !presente hecho al mismo tiempo no la pise.
-// No lleva clave: solo anota a quien ya tiene ficha, así desde afuera no se puede llenar el KV con nombres inventados.
+// Va en una clave aparte ("pa:<usuario>") para que un !presente hecho al mismo tiempo no la pise. Las "an:" del
+// !sorteo viejo ya no cuentan. No lleva clave: solo anota a quien ya tiene ficha, así no se llena el KV con nombres inventados.
 async function anotar(url, env) {
-  if (!env.CHECKINS) { return plain("!sorteo todavía no está configurado"); }
+  if (!env.CHECKINS) { return plain("!participo todavía no está configurado"); }
   const user = cleanUser(url.searchParams.get("user"));
   if (!user) { return plain("No pude leer tu usuario, probá de nuevo"); }
-  if (await env.CHECKINS.get("an:" + user)) { return plain("@" + user + " ya estás anotado ✅ Acordate de poner tu nick en #anotados-sorteo del Discord: " + DISCORD); }
-  if (Date.now() > ANOTARSE_CIERRE) { return plain("@" + user + " la anotación cerró el 20/12 a las 15:00"); }
-  if (!(await env.CHECKINS.get("u:" + user))) { return plain("@" + user + " primero hacé !presente y volvé a escribir !sorteo"); }
-  await kvPut(env, "an:" + user, String(Date.now()));
-  return plain("@" + user + " anotado para los sorteos del 20/12 ✅ Falta: tu nick en #anotados-sorteo del Discord (" + DISCORD + ") y 3 !presente en la semana (9 para el final)");
+  if (await env.CHECKINS.get("pa:" + user)) { return plain("@" + user + " ya estás adentro ✅ Acordate de poner tu nick en #anotados-sorteo del Discord: " + DISCORD); }
+  if (Date.now() < PARTICIPO_ABRE) { return plain("@" + user + " !participo se abre el domingo 20 de 14:00 a 19:00. Mientras: !presente y tu nick en #anotados-sorteo del Discord: " + DISCORD); }
+  if (Date.now() > PARTICIPO_CIERRE) { return plain("@" + user + " !participo cerró el domingo 20 a las 19:00"); }
+  if (!(await env.CHECKINS.get("u:" + user))) { return plain("@" + user + " primero hacé !presente y volvé a escribir !participo"); }
+  await kvPut(env, "pa:" + user, String(Date.now()));
+  return plain("@" + user + " adentro de los sorteos de las 19:00 ✅ Falta: tu nick en #anotados-sorteo del Discord (" + DISCORD + ") y 3 !presente en la semana (9 para el final)");
 }
 
 async function ticketAdd(url, env) {
@@ -326,14 +328,14 @@ async function ticketsList(url, env) {
     });
   }
 
-  // Semanal 3 y final: solo quien escribió !sorteo (&anotados=0 lo apaga para esa consulta)
+  // Semanal 3 y final: solo quien escribió !participo (&anotados=0 lo apaga para esa consulta)
   const pideAnotado = (wk === "3" || wk === "all") && url.searchParams.get("anotados") !== "0";
   const anotados = new Set();
   let sinAnotarse = 0;
   if (pideAnotado) {
     let c2;
     do {
-      const pg = await env.CHECKINS.list({ prefix: "an:", cursor: c2 });
+      const pg = await env.CHECKINS.list({ prefix: "pa:", cursor: c2 });
       pg.keys.forEach(function (k) { anotados.add(k.name.slice(3)); });
       c2 = pg.list_complete ? undefined : pg.cursor;
     } while (c2);

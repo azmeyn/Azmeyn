@@ -24,11 +24,11 @@ export async function armarTablaTickets(env, h) {
     cursor = pagina.list_complete ? undefined : pagina.cursor;
   } while (cursor);
   filas.sort((a, b) => total(b) - total(a) || (a[0] < b[0] ? -1 : 1));
-  // Quiénes escribieron !sorteo (para el semanal 3 y el final)
+  // Quiénes escribieron !participo (para el semanal 3 y el final)
   const anotados = [];
   let c2;
   do {
-    const pg = await env.CHECKINS.list({ prefix: "an:", cursor: c2 });
+    const pg = await env.CHECKINS.list({ prefix: "pa:", cursor: c2 });
     for (const k of pg.keys) { anotados.push(k.name.slice(3)); }
     c2 = pg.list_complete ? undefined : pg.cursor;
   } while (c2);
