@@ -136,8 +136,8 @@ const RACHA_CADA = 3;
 const PRESENTES_MIN = { 2: 3, 3: 3, all: 9 };
 const MIN_TICKETS_SEMANA = {};   // mínimos de tickets: sin uso (se puede pedir uno con &min=N)
 // Quien ganó el sorteo semanal no entra a los semanales siguientes (clave = semana que ganó).
-// Semana 1 (6/12): kosmiccandy. El sorteo de 520 RP por los 1.100 seguidores no cuenta como semanal.
-const GANADORES_SEMANAL = { 1: ["kosmiccandy"] };
+// Semana 1 (6/12): kosmiccandy. Semana 2 (reroll del 15/12): theonearmedx. El sorteo de 520 RP por los 1.100 seguidores no cuenta como semanal.
+const GANADORES_SEMANAL = { 1: ["kosmiccandy"], 2: ["theonearmedx"] };
 // !participo (pedido de Maxi, 14/12; antes !sorteo hasta las 15:00): para el semanal 3 y el final hay que escribirlo
 // el 20/12 entre las 14:00 y las 19:00 (hora del sorteo) y estar en el Discord (eso se mira a mano antes de entregar).
 const PARTICIPO_ABRE = Date.parse("2026-12-20T14:00:00-03:00");
