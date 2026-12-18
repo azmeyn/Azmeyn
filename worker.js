@@ -139,8 +139,9 @@ const MIN_TICKETS_SEMANA = {};   // mínimos de tickets: sin uso (se puede pedir
 // Semana 1 (6/12): kosmiccandy. Semana 2 (reroll del 15/12): theonearmedx. El sorteo de 520 RP por los 1.100 seguidores no cuenta como semanal.
 const GANADORES_SEMANAL = { 1: ["kosmiccandy"], 2: ["theonearmedx"] };
 // !participo (pedido de Maxi, 14/12; antes !sorteo hasta las 15:00): para el semanal 3 y el final hay que escribirlo
-// el 20/12 entre las 14:00 y las 19:00 (hora del sorteo) y estar en el Discord (eso se mira a mano antes de entregar).
-const PARTICIPO_ABRE = Date.parse("2026-12-20T14:00:00-03:00");
+// el 20/12 desde las 00:00 (todo el día, cambio del 17/12; antes desde las 14:00) y hasta las 19:00 (hora del sorteo)
+// y estar en el Discord (eso se mira a mano antes de entregar).
+const PARTICIPO_ABRE = Date.parse("2026-12-20T00:00:00-03:00");
 const PARTICIPO_CIERRE = Date.parse("2026-12-20T19:00:00-03:00");
 const DISCORD = "discord.gg/wr52zNaXzr";
 const SE_POINTS_URL ="https://api.streamelements.com/kappa/v2/points/";
@@ -274,7 +275,7 @@ async function anotar(url, env) {
   const user = cleanUser(url.searchParams.get("user"));
   if (!user) { return plain("No pude leer tu usuario, probá de nuevo"); }
   if (await env.CHECKINS.get("pa:" + user)) { return plain("@" + user + " ya estás adentro ✅ Acordate de poner tu nick en #anotados-sorteo del Discord: " + DISCORD); }
-  if (Date.now() < PARTICIPO_ABRE) { return plain("@" + user + " !participo se abre el domingo 20 de 14:00 a 19:00. Mientras: !presente y tu nick en #anotados-sorteo del Discord: " + DISCORD); }
+  if (Date.now() < PARTICIPO_ABRE) { return plain("@" + user + " !participo se abre el domingo 20 y vale todo el día hasta las 19:00. Mientras: !presente y tu nick en #anotados-sorteo del Discord: " + DISCORD); }
   if (Date.now() > PARTICIPO_CIERRE) { return plain("@" + user + " !participo cerró el domingo 20 a las 19:00"); }
   if (!(await env.CHECKINS.get("u:" + user))) { return plain("@" + user + " primero hacé !presente y volvé a escribir !participo"); }
   await kvPut(env, "pa:" + user, String(Date.now()));
