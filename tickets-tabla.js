@@ -3,6 +3,9 @@
 // si cambió (así no gasta la cuota del KV). La web solo lee esa copia: no lista usuarios por visita.
 const CLAVE = "tk:tabla";
 const total = (f) => f[1] + f[2] + f[3];
+// Tickets pagados en puntos a mano que el comando !ticket+ no pudo cargar (18/12, pedido de Maxi). Se suman solo al mostrar,
+// sin tocar lo guardado, así que no se duplican con los tickets automáticos. rociioo__1: 2 de la semana 2 y 3 de la semana 3.
+const AJUSTES = { rociioo__1: { 2: 2, 3: 3 } };
 
 export async function armarTablaTickets(env, h) {
   if (!env.CHECKINS) { return null; }
@@ -14,7 +17,9 @@ export async function armarTablaTickets(env, h) {
     const pagina = await env.CHECKINS.list({ prefix: "u:", cursor: cursor });
     for (const k of pagina.keys) {
       // Los tickets viajan en la metadata de la clave: no hace falta leer una por una
-      const w = (k.metadata && k.metadata.w) || {};
+      const w = Object.assign({}, (k.metadata && k.metadata.w) || {});
+      const aj = AJUSTES[k.name.slice(2)];
+      if (aj) { for (const n in aj) { w[n] = (Number(w[n]) || 0) + aj[n]; } }
       const f = [k.name.slice(2)].concat([1, 2, 3].map((n) => Math.max(0, Math.floor(Number(w[n]) || 0))));
       if (total(f)) { filas.push(f); }
       const p = (k.metadata && k.metadata.p) || {};
@@ -51,6 +56,8 @@ export async function misTickets(url, env, h) {
   if (h.dayIndex(hoy) < 0) { return h.plain("@" + quien + " los tickets arrancan el lunes 30/11"); }
   const ajeno = otro && otro !== quien;
   const rec = await h.loadRec(env, ajeno ? otro : quien);
+  const aj = AJUSTES[ajeno ? otro : quien];
+  if (aj) { for (const n in aj) { rec.w[n] = (Number(rec.w[n]) || 0) + aj[n]; } }
   const partes = [1, 2, 3].filter((n) => rec.w[n] > 0).map((n) => "semana " + n + ": " + rec.w[n]);
   const suma = [1, 2, 3].reduce((a, n) => a + (rec.w[n] || 0), 0);
   if (!suma) {
