@@ -3,7 +3,10 @@
 /discord         /           200
 /cuentas         /           200
 /contacto        /           200
-/canjes          /soloboom   200
-/como-funciona   /soloboom   200
-/sorteos         /soloboom   200
-/preguntas       /soloboom   200
+/canjes          /           302
+/como-funciona   /           302
+/sorteos         /soloboom-6   200
+/preguntas       /           302
+# Puntos en pausa (25/12): la tienda manda al inicio
+/soloboom        /           302
+/soloboom.html   /           302

@@ -5,11 +5,11 @@
   <script>if (location.hash === "#pickem") { location.replace("/pickem"); } window.addEventListener("hashchange", function () { if (location.hash === "#pickem") { location.replace("/pickem"); } });</script>
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>Azmeyn</title>
-  <meta name="description" content="Juntá puntos mirando el stream y canjealos por premios.">
+  <meta name="description" content="Directo de Azmeyn en Twitch y Kick, sorteos y quién los ganó.">
   <meta name="theme-color" content="#121416">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Azmeyn">
-  <meta property="og:description" content="Juntá puntos mirando el stream y canjealos por premios.">
+  <meta property="og:description" content="Directo de Azmeyn en Twitch y Kick, sorteos y quién los ganó.">
   <meta property="og:locale" content="es_AR">
   <meta property="og:site_name" content="Azmeyn">
   <meta property="og:url" content="https://azmeyn.com/">
@@ -1222,7 +1222,6 @@
     .f2 .f2-plat .btn { justify-content: center; gap: 8px; min-height: 42px; }
     .f2 .f2-plat .btn.tw { background: #9146FF; border-color: #9146FF; color: #fff; }
     .f2 .f2-plat .btn.kk { background: #53FC18; border-color: #53FC18; color: #0b0e0f; }
-    .f2-voy { flex: 1; justify-content: space-between; }
     .f2-fila { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
     .f2-fila.f2-ini { justify-content: flex-start; }
     .f2-dia { font: 800 13px/1.2 var(--font-display); }
@@ -1341,25 +1340,10 @@
       #contenido-principal > .wrap { column-gap: 12px; }
       #contenido-principal .f2-tienda, #contenido-principal .f2-pick, #contenido-principal .f2-lado { margin-top: 12px; }
     }
-    /* «Cómo voy» a lo ancho */
-    .f2 .f2-voy.ancho { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
-    .f2 .f2-voy.ancho .f2-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .f2 .f2-voy.ancho .f2-stats div.ancha { grid-column: auto; }
-    @media (max-width: 759px) { .f2 .f2-voy.ancho .f2-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .f2 .f2-voy.ancho .f2-stats div.ancha { grid-column: 1 / -1; } }
-    @media (min-width: 760px) { .f2 .f2-voy.ancho .f2-stats { grid-template-columns: minmax(0, 1.6fr) repeat(2, minmax(0, 1fr)); } }
-    .f2.f2-solo { display: block; margin-bottom: 14px; }
     @media (min-width: 760px) {
-      .f2 .f2-voy.ancho { grid-template-columns: minmax(200px, auto) minmax(0, 1fr); grid-template-areas: "titulo datos" "cuenta datos" "nota info"; column-gap: 28px; align-items: center; }
-      .f2 .f2-voy.ancho > .f2-fila { grid-area: titulo; justify-content: flex-start; gap: 14px; }
-      .f2 .f2-voy.ancho > .f2-fila.f2-ini { grid-area: cuenta; }
-      .f2 .f2-voy.ancho > .f2-stats { grid-area: datos; }
-      .f2 .f2-voy.ancho > #f2-nota { grid-area: nota; }
-      .f2 .f2-voy.ancho > .f2-info { grid-area: info; justify-self: end; }
     }
-    @media (min-width: 760px) and (max-width: 1099px) { .f2 > .f2-voy.ancho { grid-column: 1 / -1; } }
     @media (min-width: 1100px) {
-      #contenido-principal .f2-lado { grid-row: 1; position: static; align-self: stretch; gap: 14px; }
-      #contenido-principal .f2 > .f2-voy.ancho { grid-column: 1 / 3; grid-row: 2; margin-top: 18px; }
+      #contenido-principal .f2-lado { position: static; gap: 14px; }
       /* últimos directos en la columna, en lista */
       .f2-lado > .vods { flex: 1; margin: 0; padding: 10px 12px; border-radius: var(--r); overflow: hidden; }
       .f2-lado .vod-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 8px; padding: 0; overflow: hidden; }
@@ -1444,6 +1428,18 @@
       .nav .grp > .has-sub:last-child .sub { left: auto; right: 0; }
     }
   </style>
+<style id="sin-torneo">
+  @media (min-width: 760px) and (max-width: 1099px) { .f2 > .f2-tienda { grid-column: 1 / -1; } }
+  @media (min-width: 1100px) { #contenido-principal .f2-tienda { grid-column: 1 / 3; } }
+</style>
+  <style id="ganadores-inicio">
+    .gan { width: 100%; border-collapse: collapse; font: 600 15px/1.35 var(--font-body); }
+    .gan th { text-align: left; padding: 0 10px 8px 0; color: var(--muted); font: 700 11.5px/1.2 var(--font-display); text-transform: uppercase; letter-spacing: .06em; }
+    .gan td { padding: 10px 10px 10px 0; border-top: 1px solid var(--line); vertical-align: top; }
+    .gan td:first-child { color: var(--muted); white-space: nowrap; }
+    .gan td:nth-child(2) { color: var(--accent); font-weight: 800; white-space: nowrap; }
+    .gan td:last-child { overflow-wrap: anywhere; padding-right: 0; }
+  </style>
 </head>
 <body>
 <a class="skip" href="#contenido-principal">Saltar al contenido</a>
@@ -1470,25 +1466,9 @@
             <a href="#cuentas">Mis cuentas</a>
           </div>
         </div>
-        <div class="has-sub">
-          <a href="soloboom.html">SoloBoom 6</a>
-          <div class="sub">
-            <a href="soloboom.html#como">Cómo funciona</a>
-            <a href="soloboom.html#tienda">Canjes</a>
-            <a href="soloboom.html#sorteos">Sorteos</a>
-            <a href="soloboom.html#sonidos">Sonidos</a>
-            <a href="soloboom.html#faq">Preguntas</a>
-          </div>
-        </div>
-        <div class="has-sub">
-          <a href="/pickem">Pick'em</a>
-          <div class="sub">
-            <a href="/pickem">Contestar</a>
-            <a href="/posiciones">Tabla de posiciones</a>
-          </div>
-        </div>
       </div>
       <div class="grp nav-bottom">
+        <a href="soloboom-6.html">SoloBoom 6</a>
         <a href="#contacto">Contacto</a>
       </div>
     </nav>
@@ -1531,55 +1511,22 @@
     <main id="contenido-principal">
       <div class="wrap">
 
-        <!-- ===== PORTADA F2: 1º tienda, 2º Pick'em, 3º directo y cuenta ===== -->
+        <!-- ===== PORTADA: tienda y directo ===== -->
         <section class="hero" id="inicio" aria-labelledby="titulo">
           <h1 class="sr-only" id="titulo">Azmeyn</h1>
           <div class="f2">
             <article class="f2-card f2-tienda" aria-labelledby="f2-tienda-h">
-              <h2 class="f2-tit" id="f2-tienda-h"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l1 12H4zM9 10V7a3 3 0 0 1 6 0v3"/></svg></i>Tienda · Sorteos y canjes</h2>
-              <p class="f2-num">+15.800 RP</p>
-              <p class="f2-gris">en premios, sorteos y Pick'em durante el torneo</p>
-              <h3 class="f2-sub">Sorteos</h3>
-              <ol class="f2-fechas">
-                <li data-hasta="2026-11-30T17:00:00-03:00"><span class="f2-cuando"><small>lun</small><b>30/11</b></span><strong>Arranca el torneo</strong><em></em></li>
-                <li data-hasta="2026-12-06T23:59:00-03:00"><span class="f2-cuando"><small>dom</small><b>6/12</b></span><strong>Sorteo semanal 1</strong><em>1.350 RP</em></li>
-                <li data-hasta="2026-12-13T23:59:00-03:00"><span class="f2-cuando"><small>dom</small><b>13/12</b></span><strong>Sorteo semanal 2</strong><em>1.350 RP</em></li>
-                <li data-hasta="2026-12-20T23:59:00-03:00"><span class="f2-cuando"><small>dom</small><b>20/12</b></span><strong>Sorteo semanal 3</strong><em>1.350 RP</em></li>
-                <li class="fin" data-hasta="2026-12-20T23:59:00-03:00"><span class="f2-cuando"><small>dom</small><b>20/12</b></span><strong>Sorteo final</strong><em>3.250 RP</em></li>
-              </ol>
-              <h3 class="f2-sub">Canjes</h3>
-              <div class="f2-canjes">
-                <a class="f2-canje mayor" href="soloboom.html#tienda" style="grid-column: 1 / -1"><i class="ico"><span class="rp-logo" role="img" aria-label="RP"></span></i><span><b>Skin de 1.350 RP</b><em>5.000 puntos</em><small>skin o RP</small></span></a>
-                <a class="f2-canje" href="soloboom.html#tienda"><i class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z"/></svg></i><span><b>VIP en Twitch</b><em>1.200 puntos</em><small>1 por persona</small></span></a>
-                <a class="f2-canje" href="soloboom.html#tienda"><i class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M3 5h18a1 1 0 0 1 1 1v3.500a2.500 2.500 0 0 0 0 5V18a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-3.500a2.500 2.500 0 0 0 0-5V6a1 1 0 0 1 1-1zM13.800 7.500v2.200h1.800V7.500zM13.800 10.900v2.200h1.800v-2.200zM13.800 14.300v2.200h1.800v-2.200z"/></svg></i><span><b>Ticket de sorteo</b><em>800 puntos</em><small>sin límite</small></span></a>
-                <a class="f2-canje" href="soloboom.html#tienda"><i class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M20.317 4.370a19.790 19.790 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.250a18.270 18.270 0 0 0-5.487 0 12.640 12.640 0 0 0-.617-1.250.077.077 0 0 0-.079-.037A19.740 19.740 0 0 0 3.677 4.370a.07.07 0 0 0-.032.027C.533 9.046-.32 13.580.099 18.058a.082.082 0 0 0 .031.057 19.900 19.900 0 0 0 5.993 3.030.078.078 0 0 0 .084-.028 14.090 14.090 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.110 13.110 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.200 10.200 0 0 0 .372-.292.074.074 0 0 1 .077-.010c3.928 1.793 8.180 1.793 12.062 0a.074.074 0 0 1 .078.010c.120.098.246.198.373.292a.077.077 0 0 1-.006.127 12.300 12.300 0 0 1-1.873.892.077.077 0 0 0-.041.107c.360.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.840 19.840 0 0 0 6.002-3.030.077.077 0 0 0 .032-.054c.500-5.177-.838-9.674-3.549-13.660a.061.061 0 0 0-.031-.030zM8.020 15.330c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.210 0 2.176 1.096 2.157 2.420 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.210 0 2.176 1.096 2.157 2.420 0 1.333-.946 2.418-2.157 2.418z"/></svg></i><span><b>VIP en Discord</b><em>500 puntos</em><small>1 por persona</small></span></a>
-              </div>
-              <a class="btn f2-abajo" href="soloboom.html">Ver la tienda</a>
-            </article>
-
-            <article class="f2-card f2-pick" aria-labelledby="f2-pick-h">
-              <h2 class="f2-tit" id="f2-pick-h"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5v1a3 3 0 0 0 3 3M16 6h3v1a3 3 0 0 1-3 3M12 13v4M9 20h6M10 17h4"/></svg></i>Pick'em del SoloBoom</h2>
-              <p class="f2-num">2.245 RP</p>
-              <p class="f2-gris">para los 3 mejores. Si sos de Argentina, todos los premios se pueden cobrar en pesos.</p>
-              <h3 class="f2-sub">Premios</h3>
-              <ol class="f2-podio">
-                <li class="oro"><small>1.º</small><b>975</b><span>RP</span></li>
-                <li><small>2.º</small><b>750</b><span>RP</span></li>
-                <li><small>3.º</small><b>520</b><span>RP</span></li>
-              </ol>
-              <p>Gana tu mejor ronda, por porcentaje de aciertos. Los empates van a sorteo en vivo.</p>
-              <h3 class="f2-sub">Cierres · hora de Argentina</h3>
-              <div class="f2-cuenta-atras">
-                <p class="f2-eti" id="f2-pk-que">La semana 1 cierra en</p>
-                <div id="f2-pk-reloj" role="timer"></div>
-              </div>
-              <ul class="f2-rondas">
-                <li data-hasta="2026-12-02T18:00:00-03:00"><span>Semana 1</span><b>cierra 2/12 18:00</b></li>
-                <li data-hasta="2026-12-07T18:00:00-03:00"><span>Semana 2</span><b>cierra 7/12 18:00</b></li>
-                <li data-hasta="2026-12-14T18:00:00-03:00"><span>Semana 3</span><b>cierra 14/12 18:00</b></li>
-                <li data-hasta="2026-12-14T18:00:00-03:00"><span>Torneo</span><b>cierra 14/12 18:00</b></li>
-              </ul>
-              <a class="btn f2-abajo" href="/pickem">Hacer mi pick'em</a>
+              <h2 class="f2-tit" id="f2-tienda-h"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4v1a4 4 0 0 0 4 4M16 6h4v1a4 4 0 0 1-4 4M12 13v4M8 20h8M10 17h4"/></svg></i>Sorteos · Quién ganó</h2>
+              <table class="gan">
+                <thead><tr><th scope="col">Fecha</th><th scope="col">Premio</th><th scope="col">Ganador</th></tr></thead>
+                <tbody>
+                  <!-- Un renglón por ganador, el más nuevo arriba -->
+                  <tr><td>24/12</td><td>Pase</td><td>meffecterz</td></tr>
+                  <tr><td>24/12</td><td>750 RP</td><td>rociioo__1</td></tr>
+                  <tr><td>24/12</td><td>520 RP</td><td>teddy_picker_09</td></tr>
+                </tbody>
+              </table>
+              <a class="btn f2-abajo" href="soloboom-6.html">Los del SoloBoom 6</a>
             </article>
 
             <div class="f2-lado">
@@ -1628,28 +1575,11 @@
                 </div>
               </section>
 
-                <aside class="au" id="aurea" aria-labelledby="aurea-h">
-          <span class="au-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.7a3.5 3.5 0 0 1 0 6.6M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/></svg></span>
-          <div><h2 id="aurea-h">Mi comunidad en Aurea</h2><p>Sumate gratis a mi comunidad de Aurea, jugá desde ahí y entre todos conseguimos premios.</p></div>
-          <a class="btn" href="https://aurea.gg/c/azmeyn" target="_blank" rel="noopener noreferrer">Sumarme</a>
-        </aside>
           <div class="vods" id="vods" aria-busy="true">
             <h3>Últimos directos</h3>
             <div class="vod-row" id="vod-row"><span class="vod sk" aria-hidden="true"><span class="vod-th sk-box"></span><span class="vod-b"><span class="sk-line sk-box"></span><span class="sk-line short sk-box"></span></span></span><span class="vod sk" aria-hidden="true"><span class="vod-th sk-box"></span><span class="vod-b"><span class="sk-line sk-box"></span><span class="sk-line short sk-box"></span></span></span><span class="vod sk" aria-hidden="true"><span class="vod-th sk-box"></span><span class="vod-b"><span class="sk-line sk-box"></span><span class="sk-line short sk-box"></span></span></span><span class="vod sk" aria-hidden="true"><span class="vod-th sk-box"></span><span class="vod-b"><span class="sk-line sk-box"></span><span class="sk-line short sk-box"></span></span></span></div>
           </div>
             </div>
-              <!-- Torneo: de acá salen las fechas (data-start, data-kickoff, data-end, data-days) -->
-              <aside class="f2-card f2-voy ancho" id="soloboom" aria-labelledby="f2-voy-h" data-start="2026-11-30T00:00:00-03:00" data-kickoff="2026-11-30T17:00:00-03:00" data-end="2026-12-20T18:00:00-03:00" data-days="21">
-                <div class="f2-fila"><h2 class="f2-eti" id="f2-voy-h">Cómo voy en el SoloBoom</h2><span class="f2-dia" id="f2-dia"></span></div>
-                <div class="f2-fila f2-ini"><a class="f2-riot" id="f2-riot" href="https://www.leagueofgraphs.com/es/summoner/las/TE+LA+SACO-SB6" target="_blank" rel="noopener noreferrer">TE LA SACO#SB6</a><span class="f2-cat">Mid Elo</span></div>
-                <dl class="f2-stats">
-                  <div class="ancha"><dt>Elo</dt><dd id="f2-elo">Sin clasificar</dd></div>
-                  <div><dt>Ganadas</dt><dd id="f2-ganadas">—</dd></div>
-                  <div><dt>Perdidas</dt><dd id="f2-perdidas">—</dd></div>
-                </dl>
-                <p class="f2-gris" id="f2-nota">Se llena desde el lunes 30/11</p>
-                <a class="f2-info" href="https://soloboom.net/#que-es" target="_blank" rel="noopener noreferrer">Info oficial del torneo ↗</a>
-              </aside>
           </div>
 
           <!-- Últimos directos: debajo de la portada -->
@@ -1779,121 +1709,6 @@
   }
   function safeImg(u) { return typeof u === "string" && /^https:\/\//.test(u) ? u : ""; }
   function safeUrl(u) { return typeof u === "string" && /^https:\/\/(www\.)?(twitch\.tv|kick\.com)\//.test(u) ? u : ""; }
-
-  /* ---------- Evento (cuenta regresiva) ----------
-     data-start = día 1 a las 00:00 (para contar los días), data-kickoff = arranque real del torneo.
-     Para cambiar de evento, editá data-start, data-kickoff, data-end y data-days en .event */
-  var evEl = $("soloboom");
-  function pad(n) { return n < 10 ? "0" + n : String(n); }
-  /* Día calendario en Argentina (UTC-3), para decir "hoy / mañana / en N días" */
-  function argDay(t) { return Math.floor((t - 3 * 3600000) / DAY); }
-  function eventInfo() {
-    if (!evEl) { return null; }
-    var start = new Date(evEl.getAttribute("data-start")).getTime();
-    var kick = new Date(evEl.getAttribute("data-kickoff")).getTime();
-    var days = parseInt(evEl.getAttribute("data-days"), 10);
-    if (isNaN(start) || isNaN(days)) { return null; }
-    if (isNaN(kick)) { kick = start; }
-    var end = new Date(evEl.getAttribute("data-end")).getTime();
-    var now = Date.now();
-    if (now < kick) {
-      var left = argDay(kick) - argDay(now);
-      var s = Math.floor((kick - now) / 1000);
-      return {
-        over: false,
-        label: "Cuenta regresiva",
-        parts: [Math.floor(s / 86400), Math.floor(s % 86400 / 3600), Math.floor(s % 3600 / 60), s % 60],
-        clock: Math.floor(s / 86400) + "d : " + pad(Math.floor(s % 86400 / 3600)) + "h : " + pad(Math.floor(s % 3600 / 60)) + "m : " + pad(s % 60) + "s",
-        soon: kick - now < DAY,
-        text: left <= 0 ? "Empieza hoy" : left === 1 ? "Empieza mañana" : "Empieza en " + left + " días"
-      };
-    }
-    var idx = Math.floor((now - start) / DAY);
-    if (idx >= days || (!isNaN(end) && now >= end)) { return { over: true, label: "Torneo terminado", text: "Se terminó el torneo" }; }
-    return { over: false, label: "Torneo en curso", text: "En curso · Día " + (idx + 1) + " de " + days };
-  }
-  var ei = eventInfo();
-  /* Portada F2: día del torneo, cuenta regresiva del Pick'em y fechas que ya pasaron */
-  function marcarPasadas(sel) {
-    var ahora = Date.now(), marcada = false;
-    document.querySelectorAll(sel + " li").forEach(function (li) {
-      var paso = ahora >= Date.parse(li.getAttribute("data-hasta"));
-      li.classList.toggle("paso", paso);
-      li.classList.toggle("ahora", !paso && !marcada);
-      if (!paso) { marcada = true; }
-    });
-  }
-  function relojPickem() {
-    var caja = $("f2-pk-reloj"), que = $("f2-pk-que");
-    var cierres = [
-      ["La semana 1 cierra en", Date.parse("2026-12-02T18:00:00-03:00")],
-      ["La semana 2 cierra en", Date.parse("2026-12-07T18:00:00-03:00")],
-      ["La semana 3 y el torneo cierran en", Date.parse("2026-12-14T18:00:00-03:00")]
-    ];
-    var ahora = Date.now();
-    var prox = cierres.filter(function (c) { return ahora < c[1]; })[0];
-    if (!prox) { que.textContent = "Ya cerraron todas las rondas"; caja.textContent = ""; return; }
-    if (que.textContent !== prox[0]) { que.textContent = prox[0]; }
-    var s = Math.floor((prox[1] - ahora) / 1000);
-    var partes = [Math.floor(s / 86400), Math.floor(s % 86400 / 3600), Math.floor(s % 3600 / 60), s % 60];
-    var lab = ["DÍAS", "HORAS", "MIN", "SEG"];
-    var box = caja.firstChild;
-    if (box && box.children && box.children.length === 4) {
-      /* Ya está armado: solo se cambian los números que cambiaron */
-      partes.forEach(function (n, i) {
-        var b = box.children[i].firstChild, t = pad(n);
-        if (b.textContent !== t) { b.textContent = t; }
-      });
-    } else {
-      caja.innerHTML = '<span class="reloj">' + partes.map(function (n, i) { return '<span><b' + (i === 3 ? ' class="seg"' : "") + '>' + pad(n) + '</b><small>' + lab[i] + '</small></span>'; }).join("") + '</span>';
-    }
-  }
-  function renderEvent() {
-    ei = eventInfo();
-    var dia = $("f2-dia");
-    var texto = !ei ? "" : ei.over ? "Terminado" : ei.parts ? ei.text : ei.text.replace("En curso · ", "");
-    if (dia.textContent !== texto) { dia.textContent = texto; }
-    marcarPasadas(".f2-fechas");
-    marcarPasadas(".f2-rondas");
-    relojPickem();
-  }
-  renderEvent();
-  setInterval(function () { if (!document.hidden) { renderEvent(); } }, 1000);
-
-  /* ---------- Cómo voy: nombre, elo, ganadas y perdidas ----------
-     CUENTA_API lo contesta el Worker; vacío ({}) hasta que arranca el torneo. Da:
-     { name, tag, tier, rank, lp, wins, losses } */
-  var CUENTA_API = "/api/cuenta";
-  var TIERS = { IRON: "Hierro", BRONZE: "Bronce", SILVER: "Plata", GOLD: "Oro", PLATINUM: "Platino", EMERALD: "Esmeralda", DIAMOND: "Diamante", MASTER: "Maestro", GRANDMASTER: "Gran Maestro", CHALLENGER: "Retador" };
-  function pintarCuenta(c) {
-    if (!c || typeof c.name !== "string" || typeof c.tag !== "string") { return; }
-    var a = $("f2-riot");
-    a.textContent = c.name + "#" + c.tag;
-    a.href = "https://www.leagueofgraphs.com/es/summoner/las/" + encodeURIComponent(c.name).replace(/%20/g, "+") + "-" + encodeURIComponent(c.tag);
-    a.hidden = false;
-    var t = TIERS[c.tier];
-    var alto = /^(MASTER|GRANDMASTER|CHALLENGER)$/.test(c.tier);
-    $("f2-elo").textContent = t ? t + (alto || !c.rank ? "" : " " + c.rank) + (typeof c.lp === "number" ? " · " + c.lp + " LP" : "") : "Sin clasificar";
-    if (typeof c.wins === "number") { $("f2-ganadas").textContent = c.wins; }
-    if (typeof c.losses === "number") { $("f2-perdidas").textContent = c.losses; }
-    hayCuenta = true;
-    notaCuenta();
-  }
-  var hayCuenta = false;
-  function notaCuenta() {
-    var e = eventInfo();
-    if (!e || (!hayCuenta && e.parts)) { return; }   /* antes de arrancar queda «Se llena desde el lunes» */
-    $("f2-nota").textContent = !hayCuenta ? "Todavía no hay datos de la cuenta" : e.over ? "Así terminé el torneo" : "Se actualiza con cada partida";
-  }
-  function pedirCuenta() {
-    if (document.hidden) { return; }
-    fetch(CUENTA_API).then(function (r) { if (!r.ok) { throw new Error("http " + r.status); } return r.json(); }).then(pintarCuenta).catch(function () {}).then(notaCuenta);
-  }
-  if (CUENTA_API) {
-    pedirCuenta();
-    setInterval(pedirCuenta, 60000);
-    document.addEventListener("visibilitychange", pedirCuenta);
-  }
 
   /* ---------- Copiar el mail ---------- */
   $("copy-mail").addEventListener("click", function () {
@@ -2089,8 +1904,7 @@
     if (url !== miniUrl) { miniUrl = url; mini.style.backgroundImage = url ? "url(\"" + url + "\")" : ""; }
     mini.classList.toggle("vivo", !!vivo);
     $("f2-mini-badge").hidden = !vivo;
-    var antes = ei && ei.parts;
-    $("f2-mini-t").textContent = vivo ? "Estoy en vivo" : state.twitch === false ? (antes ? "Arranco el lunes a las 18" : "Ahora no estoy en vivo") : "Ver directo";
+    $("f2-mini-t").textContent = vivo ? "Estoy en vivo" : state.twitch === false ? "Ahora no estoy en vivo" : "Ver directo";
     $("f2-mini-s").textContent = vivo ? "Miralo acá" : state.twitch === false && vods.length ? "Ver el último directo" : "Tocá y miralo acá";
   }
   var vent = $("f2-vent"), caja = $("f2-dir"), volverA = null, grande = false;

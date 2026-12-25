@@ -3,13 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <script>if (location.hash === "#sorteos") { location.replace("/soloboom-6"); }</script>
   <title>Canjes · AZMEYN</title>
-  <meta name="description" content="Juntá puntos mirando mi directo en Twitch y canjealos por premios. Sorteos todos los domingos del SoloBoom Challenge 6.">
+  <meta name="description" content="Juntá puntos mirando mi directo en Twitch y canjealos por premios.">
   <meta name="theme-color" content="#121416">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="es_AR">
   <meta property="og:title" content="Canjes · AZMEYN">
-  <meta property="og:description" content="Mirá mi directo, juntá puntos y canjealos. Más de 15.800 RP en premios, sorteos y Pick'em durante el SoloBoom 6.">
+  <meta property="og:description" content="Mirá mi directo, juntá puntos y canjealos.">
   <meta property="og:site_name" content="Azmeyn">
   <meta property="og:url" content="https://azmeyn.com/soloboom">
   <link rel="canonical" href="https://azmeyn.com/soloboom">
@@ -1521,6 +1522,11 @@
       #sonidos .son-mas { display: flex; width: 100%; height: auto; min-height: 48px; margin-top: 10px; justify-content: center; }
     }
 </style>
+<style id="sin-torneo">
+  @media (min-width: 720px) { .how { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
+  .hero { grid-template-columns: minmax(0, 1fr) !important; }
+  .hero-copy { max-width: 760px; }
+</style>
 </head>
 <body>
 
@@ -1548,24 +1554,17 @@
           </div>
         </div>
         <div class="has-sub">
-          <a href="soloboom.html" aria-current="page">SoloBoom 6</a>
+          <a href="soloboom.html" aria-current="page">Canjes</a>
           <div class="sub">
             <a href="#como">Cómo funciona</a>
-            <a href="#tienda">Canjes</a>
-            <a href="#sorteos">Sorteos</a>
+            <a href="#tienda">Premios</a>
             <a href="#sonidos">Sonidos</a>
             <a href="#faq">Preguntas</a>
           </div>
         </div>
-        <div class="has-sub">
-          <a href="/pickem">Pick'em</a>
-          <div class="sub">
-            <a href="/pickem">Contestar</a>
-            <a href="/posiciones">Tabla de posiciones</a>
-          </div>
-        </div>
       </div>
       <div class="grp nav-bottom">
+        <a href="soloboom-6.html">SoloBoom 6</a>
         <a href="index.html#contacto">Contacto</a>
       </div>
     </nav>
@@ -1610,17 +1609,11 @@
       <!-- HERO + CALENDARIO -->
       <section class="hero" aria-labelledby="titulo">
         <div class="hero-copy">
-          <p class="eyebrow">SoloBoom Challenge 6 · 30/11 al 20/12</p>
+          <p class="eyebrow">Tienda de puntos</p>
           <h1 id="titulo">Canjes</h1>
-          <p class="lede">Mirá el directo en Twitch, juntá puntos y canjealos acá. Con <code>!presente</code> sumás tickets para los sorteos.</p>
-          <div class="prize">
-            <b>+15.800 RP</b>
-            <span>en premios, sorteos y Pick'em durante el torneo. Si sos de Argentina, todos se pueden cobrar en pesos.</span>
-          </div>
+          <p class="lede">Mirá el directo en Twitch, juntá puntos y canjealos acá.</p>
           <div class="hero-rows">
             <div class="r"><span class="k">Cada hora</span><span class="v">+30</span><span class="t">puntos mirando el directo en Twitch</span></div>
-            <div class="r"><span class="k">Cada domingo</span><span class="v usd">1.350 RP</span><span class="t">en el sorteo semanal (6, 13 y 20/12)</span></div>
-            <div class="r"><span class="k">Domingo 20/12</span><span class="v usd">3.250 RP</span><span class="t">en el sorteo final</span></div>
           </div>
           <div class="cta">
             <a class="btn" href="#tienda">Ver los canjes</a>
@@ -1628,15 +1621,6 @@
           </div>
         </div>
 
-        <section class="cal" aria-labelledby="cal-h">
-          <div class="cal-head">
-            <h2 id="cal-h" class="cal-label">Calendario</h2>
-            <span class="cal-next" id="next"></span>
-          </div>
-          <p class="cal-status" id="status">SoloBoom Challenge 6</p>
-          <ol class="tl" id="cal" aria-label="Hitos del torneo y de los sorteos"></ol>
-          <p class="cal-foot">Horarios de Argentina.</p>
-        </section>
       </section>
 
       <!-- CÓMO FUNCIONA -->
@@ -1654,21 +1638,9 @@
           </article>
           <article class="step">
             <span class="n" aria-hidden="true">02</span>
-            <span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg></span>
-            <h3>Pasá lista</h3>
-            <p>Escribí <code>!presente</code> una vez por día: sumás puntos y un ticket.</p>
-          </article>
-          <article class="step">
-            <span class="n" aria-hidden="true">03</span>
             <span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v9H5v-9"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg></span>
             <h3>Canjeá</h3>
             <p>Elegí un premio, copiá el comando y pegalo en el chat de Twitch. Lo confirmo en vivo.</p>
-          </article>
-          <article class="step">
-            <span class="n" aria-hidden="true">04</span>
-            <span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4V7z"/></svg></span>
-            <h3>Entrá a los sorteos</h3>
-            <p>Uno cada domingo y el final el 20/12, con todos tus tickets.</p>
           </article>
         </div>
 
@@ -1677,10 +1649,6 @@
             <h3 class="earn-h">Formas de juntar puntos</h3>
             <ul class="earn">
               <li><div class="what">Mirar el directo en Twitch<span>Con el directo abierto</span></div><span class="val">+30 / hora</span></li>
-              <li><div class="what"><code>!presente</code> todos los días<span>Una vez por día, en el chat de Twitch</span></div><span class="val">+50</span></li>
-              <li><div class="what">Racha de 3 días<span>Tres <code>!presente</code> seguidos</span></div><span class="val">+100</span></li>
-              <li><div class="what">Acertar una predicción<span>Votás en Twitch y la pegás. Si aciertan más de 10, cobran los 10 que más puntos del canal pusieron.</span></div><span class="val">+75</span></li>
-              <li><div class="what">3 predicciones seguidas en el día<span>Se suma a los puntos de la tercera. También da 1 ticket. Si fallás una, volvés a cero.</span></div><span class="val">+250</span></li>
             </ul>
           </div>
 
@@ -1693,11 +1661,6 @@
               <button class="btn ghost sm" type="button" data-quick="!puntos">Copiar</button>
             </div>
             <div class="quick-row">
-              <code>!presente</code>
-              <span class="d">Pasar lista del día</span>
-              <button class="btn ghost sm" type="button" data-quick="!presente">Copiar</button>
-            </div>
-            <div class="quick-row">
               <code>!canjear [premio]</code>
               <span class="d">Elegís el premio y copiás el comando</span>
               <a class="btn ghost sm" href="#tienda">Ver canjes →</a>
@@ -1707,15 +1670,10 @@
         </div>
       </section>
 
-      <aside class="au" id="aurea" aria-labelledby="aurea-h">
-          <span class="au-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.7a3.5 3.5 0 0 1 0 6.6M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/></svg></span>
-          <div><h2 id="aurea-h">Mi comunidad en Aurea</h2><p>Sumate gratis a mi comunidad de Aurea, jugá desde ahí y entre todos conseguimos premios.</p></div>
-          <a class="btn" href="https://aurea.gg/c/azmeyn" target="_blank" rel="noopener noreferrer">Sumarme</a>
-        </aside>
 
 <!-- TIENDA / PREMIOS -->
       <section id="tienda" aria-labelledby="tienda-h">
-        <div class="sec-h"><h2 id="tienda-h">Canjes</h2></div>
+        <div class="sec-h"><h2 id="tienda-h">Premios</h2></div>
         <p class="sec-p">Los que tienen stock se entregan por orden de llegada.</p>
         <div class="sec-body">
           <div class="pts-box">
@@ -1740,71 +1698,6 @@
         </div>
       </section>
 
-      <!-- SORTEOS -->
-      <section id="sorteos" aria-labelledby="sorteos-h">
-        <div class="sec-h"><h2 id="sorteos-h">Sorteos</h2></div>
-        <p class="sec-p">Tres semanales y uno final. Los ganadores salen en vivo; los del domingo 20, a las 19:00.</p>
-        <div class="draws sec-body">
-          <article class="draw" data-draw="6">
-            <div class="draw-top"><p class="when">Domingo 6/12</p><span class="state">Próximo</span></div>
-            <h3>Sorteo semanal 1</h3>
-            <p>RP o skins. Entran los tickets de la semana 1.</p>
-            <p class="draw-amt"><strong class="amt">1.350 RP</strong><span>en premios</span></p>
-          </article>
-          <article class="draw" data-draw="13">
-            <div class="draw-top"><p class="when">Domingo 13/12</p><span class="state">Próximo</span></div>
-            <h3>Sorteo semanal 2</h3>
-            <p>RP o skins. Entran los tickets de la semana 2. Para participar hacen falta 3 presentes esa semana.</p>
-            <p class="draw-amt"><strong class="amt">1.350 RP</strong><span>en premios</span></p>
-          </article>
-          <article class="draw" data-draw="20">
-            <div class="draw-top"><p class="when">Domingo 20/12</p><span class="state">Próximo</span></div>
-            <h3>Sorteo semanal 3</h3>
-            <p>RP o skins. Entran los tickets de la semana 3. Para participar: 3 presentes esa semana y, el 20/12 (todo el día, hasta las 19:00), escribir <code>!participo</code> en el chat y tu nick en <code>#anotados-sorteo</code> del Discord.</p>
-            <p class="draw-amt"><strong class="amt">1.350 RP</strong><span>en premios</span></p>
-          </article>
-          <article class="draw final" data-draw="20f">
-            <div class="draw-top"><p class="when">Domingo 20/12 · 19:00</p><span class="state">Próximo</span></div>
-            <h3>Sorteo final</h3>
-            <p>RP o skins. Todos tus tickets de las tres semanas van a una ruleta que giro en vivo. Para participar: 9 presentes en los 21 días del torneo y, el 20/12 (todo el día, hasta las 19:00), escribir <code>!participo</code> en el chat y tu nick en <code>#anotados-sorteo</code> del Discord.</p>
-            <p class="draw-amt"><strong class="amt">3.250 RP</strong><span>de pozo</span></p>
-          </article>
-        </div>
-
-        <div class="tickets-row">
-          <ul class="tickets">
-            <li><span><code>!presente</code> del día</span><span class="val">1 ticket</span></li>
-            <li><span>Acertar 3 predicciones seguidas en el mismo día</span><span class="val">1 ticket</span></li>
-            <li><span>Canje de ticket (800 pts, sin límite)</span><span class="val">1 ticket</span></li>
-            <li><span>Mejor clip de la semana (dejá el link en <code>#clips-soloboom</code> del Discord)</span><span class="val">1 ticket</span></li>
-            <li><span>Regalar un sub en Twitch (por cada sub regalado, sin tope)</span><span class="val">2 tickets</span></li>
-          </ul>
-          <div class="rules-col">
-            <aside class="rules">
-              <span class="k">Bonus y reglas</span>
-              <p><b>Subs:</b> +2 tickets por semana, que entran al semanal y al final.</p>
-              <p><b>Subs regalados:</b> los 2 tickets por cada sub regalado son para quien regala, no para quien lo recibe, y no tienen tope. Cuentan en la semana en que lo regalaste.</p>
-              <p><b>Presentes mínimos:</b> para entrar al semanal 2 y al 3 hacen falta 3 <code>!presente</code> esa semana, aunque tengas tickets de otro lado. Para el final, 9 presentes en los 21 días. El semanal 1 no pide mínimo. Los subs ya llegan con 2 tickets por semana, pero igual tienen que cumplir los presentes.</p>
-              <p><b>Anotarse y Discord:</b> para el semanal 3 y el final, escribí <code>!participo</code> en el chat de Twitch el 20/12, todo el día hasta las 19:00 (el sorteo es a las 19:00) y tu nick de Twitch en <code>#anotados-sorteo</code> del <a href="https://discord.gg/wr52zNaXzr" target="_blank" rel="noopener noreferrer">Discord</a>. Con una vez alcanza para los dos. Si no estás anotado en el Discord, no participás.</p>
-              <p><b>Un semanal por persona:</b> si ganaste uno, no entrás a los otros semanales. Al final sí entrás.</p>
-              <p><b>En pesos:</b> si sos de Argentina, todos los premios (sorteos, canjes y Pick'em) se pueden cobrar en pesos: lo que cuesta ese RP el día del pago.</p>
-              <p><b>Para cobrar RP o skins:</b> agregame en LoL como <code>OTK Azmeyn#OTK</code> (LAS). En BR solo regalo RP: agregame como <code>OTK Zhõnyâs#br1</code>.</p>
-            </aside>
-          </div>
-        </div>
-
-        <!-- Tickets de cada uno: los arma el servidor cada 5 minutos -->
-        <div class="tk" id="tickets">
-          <div class="tk-cab">
-            <h3>Tickets de cada uno</h3>
-            <input type="search" id="tk-busca" placeholder="Buscá tu usuario" aria-label="Buscar usuario" autocomplete="off" spellcheck="false" hidden>
-          </div>
-          <p class="tk-nota" id="tk-nota">Se llena desde el lunes 30/11.</p>
-          <div id="tk-tabla"></div>
-          <button type="button" class="btn ghost sm" id="tk-todos" hidden></button>
-        </div>
-      </section>
-
       <!-- SONIDOS: canje de puntos del canal de Twitch (no son los puntos de la tienda) -->
       <section id="sonidos" aria-labelledby="sonidos-h">
         <div class="sec-h"><h2 id="sonidos-h">Sonidos</h2></div>
@@ -1822,20 +1715,8 @@
         <div class="sec-h"><h2 id="faq-h">Preguntas frecuentes</h2></div>
         <div class="faq-list sec-body">
           <details class="faq" name="faq" open>
-            <summary><span class="q-n">01</span><h3>¿Puedo tener más de un ticket?</h3><span class="chev" aria-hidden="true"></span></summary>
-            <div class="faq-a"><p>Sí. Sumás con <code>!presente</code> todos los días, acertando 3 predicciones seguidas en el mismo día o canjeando todos los tickets que quieras (800 puntos cada uno). El mejor clip de la semana también gana 1.</p></div>
-          </details>
-          <details class="faq" name="faq">
-            <summary><span class="q-n">02</span><h3>¿Cómo canjeo un premio?</h3><span class="chev" aria-hidden="true"></span></summary>
+            <summary><span class="q-n">01</span><h3>¿Cómo canjeo un premio?</h3><span class="chev" aria-hidden="true"></span></summary>
             <div class="faq-a"><p>Tocá «Canjear», copiá el comando y pegalo en el chat de <a href="https://www.twitch.tv/azmeyn" target="_blank" rel="noopener noreferrer">twitch.tv/azmeyn</a>. Lo confirmo en vivo. Para coordinar la entrega, pasá por el <a href="https://discord.gg/wr52zNaXzr" target="_blank" rel="noopener noreferrer">Discord</a>.</p></div>
-          </details>
-          <details class="faq" name="faq">
-            <summary><span class="q-n">03</span><h3>¿Cómo funciona el sorteo final?</h3><span class="chev" aria-hidden="true"></span></summary>
-            <div class="faq-a"><p>Todos los tickets que juntás (con <code>!presente</code>, predicciones o canjes) se guardan. El 20/12 van todos a una ruleta que giro en vivo y cada ticket es una chance. Si sos sub, sumás 2 tickets extra por semana. Para entrar: 9 presentes y, el 20/12 (todo el día, hasta las 19:00), <code>!participo</code> en el chat y tu nick en <code>#anotados-sorteo</code> del Discord.</p></div>
-          </details>
-          <details class="faq" name="faq">
-            <summary><span class="q-n">04</span><h3>¿Cuándo me llega el RP o la skin?</h3><span class="chev" aria-hidden="true"></span></summary>
-            <div class="faq-a"><p>Los semanales fueron los domingos 6/12 y 13/12; el último es el 20/12 a las 19:00, junto con el final de 3.250 RP. Los regalo desde el cliente de LoL: agregame como <code>OTK Azmeyn#OTK</code> en LAS (en BR solo RP, y ahí agregame como <code>OTK Zhõnyâs#br1</code>). Riot pide 7 días de amistad, así que cuanto antes me agregues, mejor; si no llegás, te lo guardo. Si ganás, pasame tu nombre#tag y servidor por #reclamar-canje en el <a href="https://discord.gg/wr52zNaXzr" target="_blank" rel="noopener noreferrer">Discord</a> dentro de las 48 h.</p></div>
           </details>
         </div>
       </section>
@@ -1844,7 +1725,7 @@
 
     <footer>
       <div class="wrap foot-in">
-        <p>© 2026 AZMEYN · Es mi tienda, no es una página oficial del SoloBoom ni de Riot Games. Los premios dependen de las reglas del torneo y de lo que Riot permita en tu región. Confirmo cada canje en el chat de Twitch antes de entregarlo.<span class="riot-aviso" lang="en">Azmeyn was created under Riot Games' "Legal Jibber Jabber" policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project.</span></p>
+        <p>© 2026 AZMEYN · Es mi tienda, no es una página oficial de ningún evento ni de Riot Games. Los premios dependen de lo que Riot permita en tu región. Confirmo cada canje en el chat de Twitch antes de entregarlo.<span class="riot-aviso" lang="en">Azmeyn was created under Riot Games' "Legal Jibber Jabber" policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project.</span></p>
         <nav class="foot-links" aria-label="Redes">
           <a href="https://www.twitch.tv/azmeyn" target="_blank" rel="noopener noreferrer" data-link="twitch">Twitch</a>
           <a href="https://kick.com/azmeyn" target="_blank" rel="noopener noreferrer" data-link="kick">Kick</a>
@@ -1888,25 +1769,10 @@
   "use strict";
 
   var DAY = 86400000;
-  var START = new Date("2026-11-30T00:00:00-03:00").getTime();
-  var KICKOFF = new Date("2026-11-30T17:00:00-03:00").getTime();   /* arranque real del torneo (cuenta regresiva) */
-  var TOTAL_DAYS = 21;   /* el torneo dura del 30/11 al 20/12 (fechas oficiales del SoloBoom) */
-
-  /* Sorteos. day = día del evento en que se sortea (0 = 30/11).
-     from = primer día en que cuentan los tickets de ese sorteo.
-     Alimenta el calendario y el estado de cada sorteo (Próximo / Activo / Finalizado). */
-  var DRAWS = [
-    { day: 6, from: 0, label: "1.350 RP" },
-    { day: 13, from: 7, label: "1.350 RP" },
-    { day: 20, from: 14, label: "1.350 RP" },
-    { day: 20, from: 0, label: "3.250 RP", final: true }
-  ];
-  var WEEKDAYS = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
 
   var CATS = [
     { id: "todos", name: "Todos" },
     { id: "directo", name: "En el directo" },
-    { id: "sorteos", name: "Sorteos" },
     { id: "comunidad", name: "Comunidad" },
     { id: "rp", name: "RP y skins" }
   ];
@@ -1914,12 +1780,9 @@
   /* CATÁLOGO. stock: null = sin límite. En los que tienen número, la página lo reemplaza por el de
      la tienda de StreamElements (ver leerStock); el escrito acá solo se ve si esa consulta falla. */
   var ITEMS = [
-    { id: "flexiones", cat: "directo", name: "25 flexiones", desc: "", cost: 400, stock: null, limit: null },
-    { id: "dominadas", cat: "directo", name: "10 dominadas", desc: "", cost: 500, stock: null, limit: null },
-    { id: "ticket", cat: "sorteos", name: "Ticket extra de sorteo", desc: "+1 ticket para el sorteo de la semana. También suma para el final.", cost: 800, stock: null, limit: "Sin límite" },
     { id: "rol", cat: "comunidad", name: "VIP en Discord", desc: "", cost: 500, stock: null, limit: "1 por persona" },
     { id: "vip", cat: "comunidad", name: "VIP en Twitch", desc: "", cost: 1200, stock: 10, limit: "1 por persona" },
-    { id: "rp5", cat: "rp", name: "Skin de 1.350 RP", desc: "Skin o RP regalado a tu cuenta de LAS (en BR, solo RP).", cost: 5000, stock: 2, limit: "1 por persona", major: true }
+    { id: "rp5", cat: "rp", name: "Skin de 1.350 RP", desc: "Skin o RP regalado a tu cuenta de LAS (en BR, solo RP).", cost: 5000, stock: 0, limit: "1 por persona", major: true }
   ];
 
   var COIN = '<svg class="coin" width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#ff3d81"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#1a0210" stroke-width="2"/></svg>';
@@ -1936,15 +1799,6 @@
     var d = new Date(Date.UTC(2026, 10, 30 + i));
     return { d: d.getUTCDate(), m: d.getUTCMonth() + 1, w: d.getUTCDay() };
   }
-  /* Si un día tiene dos sorteos (semanal y final el 20/12), sin segundo argumento devuelve el final.
-     Con true devuelve solo el final y con false solo el semanal. */
-  function drawOn(day, wantFinal) {
-    var list = DRAWS.filter(function (x) { return x.day === day; });
-    if (wantFinal === true) { return list.filter(function (x) { return x.final; })[0] || null; }
-    if (wantFinal === false) { return list.filter(function (x) { return !x.final; })[0] || null; }
-    return list.filter(function (x) { return x.final; })[0] || list[0] || null;
-  }
-
   /* ---------- Copiar al portapapeles (con plan B si el navegador no deja) ---------- */
   function setMsg(el, text, ok) {
     el.textContent = text;
@@ -1984,143 +1838,7 @@
     } catch (e) { fail(); }
   }
 
-  /* ---------- Cuenta regresiva en vivo (hasta el arranque del torneo) ---------- */
-  var clockOn = false, metaVista = 0;
-  function pad(n) { return n < 10 ? "0" + n : String(n); }
-  function paintClock() {
-    var now = Date.now(), fin = KICKOFF + (TOTAL_DAYS - 1) * DAY;
-    var meta = now < KICKOFF ? KICKOFF : fin;
-    var ms = meta - now;
-    var el = $("status");
-    if (ms <= 0) {
-      if (clockOn) { clockOn = false; metaVista = 0; el.classList.remove("clock"); renderCalendar(); renderDrawStates(); }
-      return;
-    }
-    if (metaVista && metaVista !== meta) { metaVista = meta; el.textContent = ""; renderCalendar(); renderDrawStates(); return; }
-    metaVista = meta;
-    clockOn = true;
-    var s = Math.floor(ms / 1000);
-    el.classList.add("clock");
-    el.classList.toggle("urgent", ms < DAY);
-    var parts = [Math.floor(s / 86400), Math.floor(s % 86400 / 3600), Math.floor(s % 3600 / 60), s % 60];
-    var box = el.querySelector(".reloj");
-    if (box) {
-      /* ya armado: solo cambian los numeros que cambiaron */
-      parts.forEach(function (n, i) { var b = box.children[i].firstChild, v = pad(n); if (b.textContent !== v) { b.textContent = v; } });
-    } else {
-      var lab = ["D\u00CDAS", "HORAS", "MIN", "SEG"];
-      el.innerHTML = (meta === fin ? '<span class="reloj-t">El torneo cierra en</span>' : "") + '<span class="reloj">' + parts.map(function (n, i) { return '<span><b' + (i === 3 ? ' class="seg"' : "") + '>' + pad(n) + '</b><small>' + lab[i] + '</small></span>'; }).join("") + '</span>';
-    }
-  }
-  setInterval(function () { if (clockOn) { paintClock(); } }, 1000);
-
-  /* ---------- Calendario del evento: línea de tiempo con los hitos ---------- */
-  var SHORT = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"];
   var CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-  var STAR = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.7 7-6.3-3.8L5.7 21l1.7-7L2 9.2l7.1-.6z"/></svg>';
-  /* Hitos: el arranque y cada día de sorteo (si el final cae el mismo día que un semanal, comparten hito) */
-  function milestones() {
-    var weekly = DRAWS.filter(function (d) { return !d.final; });
-    var fin = DRAWS.filter(function (d) { return d.final; })[0];
-    var list = [{ day: 0, title: "Arranca el torneo", sub: "17:00 hs ARG", start: true }];
-    weekly.forEach(function (d, i) {
-      var both = !!fin && fin.day === d.day;
-      list.push({ day: d.day, title: "Sorteo semanal " + (i + 1), sub: d.day === 20 ? "A las 19:00" : "Al cerrar el directo", amt: d.label });
-      if (both) { list.push({ day: fin.day, title: "Sorteo final", sub: "A las 19:00", amt: fin.label, final: true }); }
-    });
-    return list;
-  }
-  function mk(tag, cls, text) {
-    var el = document.createElement(tag);
-    if (cls) { el.className = cls; }
-    if (text) { el.textContent = text; }
-    return el;
-  }
-  function renderCalendar() {
-    var now = Date.now();
-    var idx = Math.floor((now - START) / DAY);
-    var ol = $("cal");
-    ol.textContent = "";
-    var items = milestones();
-    var nextI = -1;
-    items.forEach(function (m, i) {
-      m.done = m.start ? now >= KICKOFF : now >= START + (m.day + 1) * DAY;
-      if (!m.done && nextI < 0) { nextI = i; }
-    });
-    items.forEach(function (m, i) {
-      var dt = dateOf(m.day);
-      var li = mk("li", (m.done ? "done" : i === nextI ? "next" : "") + (m.final ? " final" : ""));
-      if (i === nextI) { li.setAttribute("aria-current", "step"); }
-      var body = mk("div");
-      var isToday = m.day === idx && now >= START;
-      var d = mk("p", "d" + (isToday ? " hoy" : ""));
-      d.appendChild(mk("span", "", isToday ? "hoy" : SHORT[dt.w]));
-      d.appendChild(mk("b", "", dt.d + "/" + dt.m));
-      if (m.done || i === nextI) { d.appendChild(mk("span", "sr", m.done ? " (ya pasó)" : " (próximo)")); }
-      body.appendChild(mk("p", "t", m.title));
-      body.appendChild(mk("p", "s", m.sub));
-      li.appendChild(d);
-      li.appendChild(body);
-      if (m.amt) {
-        var a = mk("p", "a", m.amt);
-        if (m.more) { a.appendChild(mk("small", "", "+ " + m.more)); }
-        li.appendChild(a);
-      }
-      ol.appendChild(li);
-    });
-
-    var status = $("status"), fin = KICKOFF + (TOTAL_DAYS - 1) * DAY;
-    status.hidden = false;
-    if (now < KICKOFF) {
-      paintClock();
-    } else if (idx >= TOTAL_DAYS) {
-      status.classList.remove("clock", "urgent");
-      status.textContent = "Se terminó el torneo";
-    } else if (now >= fin) {
-      status.classList.remove("clock", "urgent");
-      status.textContent = "Último día: sorteo final";
-    } else {
-      paintClock();
-    }
-    var from = Math.max(idx, 0);
-    var next = DRAWS.map(function (d) { return d.day; })
-      .sort(function (a, b) { return a - b; })
-      .filter(function (k) { return k >= from; })[0];
-    var nx = $("next");
-    var todayDraw = next !== undefined && next === idx && now >= START;
-    nx.classList.toggle("today", todayDraw);
-    if (now < KICKOFF) {
-      var kd = dateOf(0);
-      nx.textContent = "Arranca el " + WEEKDAYS[kd.w] + " " + kd.d + "/" + kd.m + " · 17:00 ARG";
-    } else if (next === undefined) {
-      nx.textContent = "Ya se sortearon todos";
-    } else if (todayDraw) {
-      nx.textContent = "Hoy hay sorteo, a las 19:00";
-    } else {
-      var nd = dateOf(next);
-      nx.textContent = "Próximo sorteo: " + WEEKDAYS[nd.w] + " " + nd.d + "/" + nd.m;
-    }
-  }
-
-  /* ---------- Estado de cada sorteo: Próximo → Activo → Finalizado ---------- */
-  function etaText(n) { return n <= 0 ? "hoy" : n === 1 ? "mañana" : "en " + n + " días"; }
-  function renderDrawStates() {
-    var now = Date.now();
-    var idx = Math.floor((now - START) / DAY);
-    document.querySelectorAll("[data-draw]").forEach(function (el) {
-      var raw = el.getAttribute("data-draw");
-      var d = drawOn(parseInt(raw, 10), /f$/.test(raw));
-      if (!d) { return; }
-      var key = now < START + d.from * DAY ? "next" : now < START + (d.day + 1) * DAY ? "active" : "done";
-      var eta = d.day - idx;
-      var today = key === "active" && eta === 0;
-      var b = el.querySelector(".state");
-      b.textContent = key === "next" ? "Próximo · " + etaText(eta) : key === "active" ? (today ? "Sorteo hoy" : "Activo · " + etaText(eta)) : "Finalizado";
-      b.classList.toggle("is-active", key === "active" && !today);
-      b.classList.toggle("is-today", today);
-      el.classList.toggle("is-today", today);
-    });
-  }
 
   /* ---------- Premios ---------- */
   var pts = null;
@@ -2130,6 +1848,8 @@
   var shopSeen = false;
   var fadeNext = false;
 
+  function hay() { return ITEMS.filter(function (it) { return it.stock !== 0 && !it.apagado; }); }
+
   function catName(id) {
     for (var i = 0; i < CATS.length; i++) { if (CATS[i].id === id) { return CATS[i].name; } }
     return "";
@@ -2138,7 +1858,7 @@
   function renderChips() {
     var box = $("chips");
     box.textContent = "";
-    CATS.forEach(function (c) {
+    CATS.filter(function (c) { return c.id === "todos" || hay().some(function (it) { return it.cat === c.id; }); }).forEach(function (c) {
       var b = document.createElement("button");
       b.type = "button";
       b.className = "chip";
@@ -2161,7 +1881,7 @@
   function renderShop() {
     var root = $("grid");
     root.textContent = "";
-    var list = ITEMS.filter(function (it) { return cat === "todos" || it.cat === cat; })
+    var list = hay().filter(function (it) { return cat === "todos" || it.cat === cat; })
       .sort(function (a, b) { return a.cost - b.cost; });
     list.forEach(function (it) {
       var soldOut = it.stock === 0;
@@ -2248,9 +1968,9 @@
     var n = 0;
     var nx = $("pts-next");
     if (pts !== null) {
-      ITEMS.forEach(function (it) { if (it.stock !== 0 && pts >= it.cost) { n++; } });
-      $("pts-count").innerHTML = "Te alcanza para: <b>" + n + "</b> de " + ITEMS.length + " premios";
-      var avail = ITEMS.filter(function (it) { return it.stock !== 0; });
+      hay().forEach(function (it) { if (pts >= it.cost) { n++; } });
+      $("pts-count").innerHTML = "Te alcanza para: <b>" + n + "</b> de " + hay().length + " premios";
+      var avail = hay();
       var above = avail.filter(function (it) { return it.cost > pts; }).sort(function (a, b) { return a.cost - b.cost; })[0];
       var below = avail.filter(function (it) { return it.cost <= pts; }).map(function (it) { return it.cost; });
       var base = below.length ? Math.max.apply(null, below) : 0;
@@ -2263,7 +1983,7 @@
         $("pts-bar-i").style.width = "100%";
       }
     } else {
-      $("pts-count").textContent = ITEMS.length + " premios disponibles";
+      $("pts-count").textContent = hay().length + " premios disponibles";
       nx.hidden = true;
     }
     $("pts-clear").hidden = !(pts !== null && pts > 0);
@@ -2380,7 +2100,7 @@
   if (logoEl.complete && logoEl.naturalWidth === 0) { logoBad(); }
   var titleOff = document.title;
   /* El nombre de la pestaña sigue a la sección que se está viendo (arriba de todo queda el de la página) */
-  var SECCIONES = { como: "Cómo funciona", tienda: "Canjes", sorteos: "Sorteos", sonidos: "Sonidos", faq: "Preguntas" };
+  var SECCIONES = { como: "Cómo funciona", tienda: "Premios", sonidos: "Sonidos", faq: "Preguntas" };
   var enVivo = false, seccionVista = null;
   function ponerTitulo() {
     var n = SECCIONES[seccionVista];
@@ -2483,8 +2203,8 @@
     quieto = setTimeout(function () { yFijada = window.pageYOffset; }, 180);
   }
   function soltar() { if (fijada) { fijada = null; onScroll(); } }
-  /* La barra del navegador nunca muestra "#": cada sección tiene su dirección (azmeyn.com/sorteos). Las rutas están en _redirects */
-  var RUTAS = { como: "/como-funciona", tienda: "/canjes", sorteos: "/sorteos", faq: "/preguntas" };
+  /* La barra del navegador nunca muestra "#": cada sección tiene su dirección (azmeyn.com/preguntas). Las rutas están en _redirects */
+  var RUTAS = { como: "/como-funciona", tienda: "/canjes", faq: "/preguntas" };
   var llego = false;
   function ponerDireccion() {
     var ruta = RUTAS[seccionVista] || "/canjes";
@@ -2513,7 +2233,7 @@
     e.preventDefault();
     irA(id, false);
   });
-  /* Si se entra por la dirección de una sección (/sorteos) o por un enlace viejo (soloboom#sorteos), se va ahí */
+  /* Si se entra por la dirección de una sección (/preguntas) o por un enlace viejo (soloboom#faq), se va ahí */
   function llegada() {
     var id = location.hash.slice(1);
     /* /canjes es la dirección de la página: entra arriba de todo */
@@ -2550,8 +2270,6 @@
   window.addEventListener("resize", syncBar);
   window.addEventListener("load", syncBar);
 
-  renderCalendar();
-  renderDrawStates();
   renderChips();
   renderShop();
 
@@ -2565,13 +2283,17 @@
       lista.forEach(function (x) {
         var q = x.quantity || {};
         var id = x.bot && x.bot.identifier;
+        /* apagado en StreamElements = no se puede canjear: no se muestra */
+        ITEMS.forEach(function (it) {
+          if (it.id === id && !!it.apagado !== (x.enabled === false)) { it.apagado = x.enabled === false; cambio = true; }
+        });
         if (typeof q.total !== "number" || q.total < 0) { return; } /* -1 = sin límite */
         var queda = q.current > 0 ? q.current : 0; /* agotado: puede venir sin "current" */
         ITEMS.forEach(function (it) {
           if (it.id === id && it.stock !== null && it.stock !== queda) { it.stock = queda; cambio = true; }
         });
       });
-      if (cambio) { renderShop(); }
+      if (cambio) { renderChips(); renderShop(); }
     }).catch(function () {});
   }
   leerStock();
@@ -2585,46 +2307,13 @@
     return reduced ? [] : steps;
   })());
 
-  /* Sorteos y preguntas también entran con fundido, escalonado */
+  /* Las preguntas también entran con fundido, escalonado */
   revealOnce((function () {
-    var more = document.querySelectorAll(".draw, .faq");
+    var more = document.querySelectorAll(".faq");
     if (!reduced) { Array.prototype.forEach.call(more, function (el) { el.classList.add("fx"); }); }
     return reduced ? [] : more;
   })());
 
-  /* El destello del sorteo final solo corre mientras está a la vista */
-  (function () {
-    var fin = document.querySelector(".draw.final");
-    if (!fin || reduced || !("IntersectionObserver" in window)) { return; }
-    new IntersectionObserver(function (es) {
-      es.forEach(function (e) { fin.classList.toggle("vis", e.isIntersecting); });
-    }).observe(fin);
-  })();
-
-  /* Si la página queda abierta, al cambiar el día se actualizan hitos y estados */
-  var lastIdx = Math.floor((Date.now() - START) / DAY);
-  setInterval(function () {
-    var i = Math.floor((Date.now() - START) / DAY);
-    if (i !== lastIdx) { lastIdx = i; renderCalendar(); renderDrawStates(); }
-  }, 60000);
-
-  /* El número del pozo sube de 0 al total al cargar (800 ms) */
-  (function () {
-    var el = document.querySelector(".prize b");
-    if (!el || reduced) { return; }
-    var total = parseInt(el.textContent.replace(/\D/g, ""), 10);
-    if (isNaN(total)) { return; }
-    el.style.minWidth = el.offsetWidth + "px";
-    var t0 = null;
-    function step(t) {
-      if (t0 === null) { t0 = t; }
-      var k = Math.min(1, (t - t0) / 800);
-      el.textContent = "+" + Math.round(total * (1 - Math.pow(1 - k, 3))).toLocaleString("de-DE") + " RP";
-      if (k < 1) { requestAnimationFrame(step); }
-    }
-    el.textContent = "+0 RP";
-    requestAnimationFrame(step);
-  })();
 })();
 </script>
 
@@ -2654,62 +2343,6 @@
     Array.prototype.forEach.call(document.querySelectorAll(".sec-h"), function (h) {
       if (h.getBoundingClientRect().top > window.innerHeight) { h.classList.add("az-espera"); io.observe(h); }
     });
-  })();
-  </script>
-  <script id="tickets-js">
-  /* Tickets de cada uno: filas [usuario, semana 1, semana 2, semana 3] ya ordenadas por el servidor */
-  (function () {
-    var LIMITE = 10, filas = [], todos = false;
-    var nota = document.getElementById("tk-nota"), caja = document.getElementById("tk-tabla"),
-      busca = document.getElementById("tk-busca"), boton = document.getElementById("tk-todos");
-    if (!caja) { return; }
-    function el(tag, clase, texto) {
-      var e = document.createElement(tag);
-      if (clase) { e.className = clase; }
-      if (texto !== undefined) { e.textContent = texto; }
-      return e;
-    }
-    function suma(f) { return f[1] + f[2] + f[3]; }
-    function pintar() {
-      var pedido = busca.value.trim().toLowerCase().replace(/^@/, "");
-      var puesto = 0, antes = null;
-      var lista = filas.map(function (f, i) {
-        if (suma(f) !== antes) { puesto = i + 1; antes = suma(f); }
-        return { f: f, puesto: puesto };
-      }).filter(function (x) { return !pedido || x.f[0].indexOf(pedido) >= 0; });
-      var ver = pedido || todos ? lista : lista.slice(0, LIMITE);
-      caja.textContent = "";
-      boton.hidden = !!pedido || filas.length <= LIMITE;
-      boton.textContent = todos ? "Ver menos" : "Ver todos (" + filas.length + ")";
-      if (!ver.length) { caja.appendChild(el("p", "tk-nota", "Ese usuario todavía no tiene tickets.")); return; }
-      var tabla = el("table"), cabeza = el("thead"), tr = el("tr"), cuerpo = el("tbody");
-      ["#", "Usuario", "S1", "S2", "S3", "Total"].forEach(function (t, i) { tr.appendChild(el("th", i === 1 ? "tk-izq" : "", t)); });
-      cabeza.appendChild(tr);
-      ver.forEach(function (x) {
-        var fila = el("tr");
-        fila.appendChild(el("td", "tk-puesto", x.puesto + ".º"));
-        fila.appendChild(el("td", "tk-izq", x.f[0]));
-        [1, 2, 3].forEach(function (n) { fila.appendChild(el("td", x.f[n] ? "" : "tk-nada", x.f[n] ? String(x.f[n]) : "—")); });
-        fila.appendChild(el("td", "tk-total", String(suma(x.f))));
-        cuerpo.appendChild(fila);
-      });
-      tabla.appendChild(cabeza);
-      tabla.appendChild(cuerpo);
-      caja.appendChild(tabla);
-    }
-    function recibir(t) {
-      if (!t || !t.filas || !t.filas.length) {
-        if (Date.now() >= Date.parse("2026-11-30T17:00:00-03:00")) { nota.textContent = "Todavía no hay tickets."; }
-        return;
-      }
-      filas = t.filas;
-      busca.hidden = false;
-      nota.textContent = "En cada sorteo semanal cuentan los tickets de esa semana; en el final, el total. Se actualiza cada 5 minutos.";
-      pintar();
-    }
-    busca.addEventListener("input", pintar);
-    boton.addEventListener("click", function () { todos = !todos; pintar(); });
-    fetch("/api/tickets-tabla").then(function (r) { if (!r.ok) { throw new Error("http " + r.status); } return r.json(); }).then(recibir).catch(function () {});
   })();
   </script>
   <script id="sonidos-js">

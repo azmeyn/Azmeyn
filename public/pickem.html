@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>Pick'em · AZMEYN</title>
-  <meta name="description" content="Pick'em del SoloBoom: 975, 750 y 520 RP para los 3 mejores.">
+  <meta name="description" content="Pick'em del SoloBoom, terminado: tabla y premios.">
   <meta name="theme-color" content="#121416">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Pick'em · AZMEYN">
-  <meta property="og:description" content="Pick'em del SoloBoom: 975, 750 y 520 RP para los 3 mejores.">
+  <meta property="og:description" content="Pick'em del SoloBoom, terminado: tabla y premios.">
   <meta property="og:locale" content="es_AR">
   <meta property="og:site_name" content="Azmeyn">
   <meta property="og:url" content="https://azmeyn.com/pickem">
@@ -1543,6 +1543,12 @@
   <style id="copa-torneo">
     #pickem .pp-num svg { display: block; width: 0.92em; height: 0.92em; }
   </style>
+<style id="parche-23-12">
+  #pickem #pk-form, #pickem .pp-cuenta, #pickem #pk-abrir, #pickem .pp-mio, #pp-fija, a[href$="#contestar"] { display: none !important; }
+  #pickem .pk { grid-template-columns: minmax(0, 1fr) !important; }
+  #pickem .pk > * { grid-column: 1 !important; grid-row: auto !important; }
+  #pickem .pp-col { position: static !important; max-height: none !important; overflow: visible !important; }
+</style>
 </head>
 <body class="pp-cuerpo pp-con-avance">
 <a class="skip" href="#contenido-principal">Saltar al contenido</a>
@@ -1569,25 +1575,9 @@
             <a href="index.html#cuentas">Mis cuentas</a>
           </div>
         </div>
-        <div class="has-sub">
-          <a href="soloboom.html">SoloBoom 6</a>
-          <div class="sub">
-            <a href="soloboom.html#como">Cómo funciona</a>
-            <a href="soloboom.html#tienda">Canjes</a>
-            <a href="soloboom.html#sorteos">Sorteos</a>
-            <a href="soloboom.html#sonidos">Sonidos</a>
-            <a href="soloboom.html#faq">Preguntas</a>
-          </div>
-        </div>
-        <div class="has-sub">
-          <a href="/pickem" aria-current="page">Pick'em</a>
-          <div class="sub">
-            <a href="#contestar">Contestar</a>
-            <a href="#tabla">Tabla de posiciones</a>
-          </div>
-        </div>
       </div>
       <div class="grp nav-bottom">
+        <a href="soloboom-6.html" aria-current="page">SoloBoom 6</a>
         <a href="index.html#contacto">Contacto</a>
       </div>
     </nav>
@@ -1636,7 +1626,7 @@
             <div class="pp-hero">
               <div class="pp-intro">
                 <h1 id="pickem-h">Pick'em del SoloBoom</h1>
-                <p>Adiviná cómo me va. Gana tu mejor ronda, por porcentaje de aciertos; los empates van a sorteo en vivo.</p>
+                <p>Terminado. La tabla está ordenada por la mejor ronda de cada uno. Los premios se repartieron distinto: entre quienes jugaron las 4 rondas, por total de aciertos. <a href="soloboom-6.html#pickem-final">Ver quién ganó</a></p>
                 <p class="pk-pesos">Si sos de Argentina, todos los premios se pueden cobrar en pesos.</p>
                 <button class="btn ghost pp-vertabla" type="button" id="pp-vertabla">Ver la tabla</button>
               </div>
@@ -2065,7 +2055,7 @@
     });
     cab.appendChild(el("th", {}, "Mejor"));
     t.tabla.forEach(function (f) {
-      var premio = PREMIOS[f.puesto], atras = !premio && f.puesto === ultimo;
+      var premio = t.etapa === "final" ? "" : PREMIOS[f.puesto], atras = !premio && f.puesto === ultimo;
       var tr = el("tr", { class: premio ? "pk-podio" : atras ? "pk-ultimo" : "" });
       var quien = el("td", { class: "pk-izq" }, f.usuario);
       if (premio) {
@@ -2098,7 +2088,7 @@
     caja.appendChild(el("p", { class: "pk-aviso" }, n + (n === 1 ? " participante" : " participantes") + " · aciertos de cada ronda · ordena tu mejor ronda"));
     caja.appendChild(filasTabla(t));
     var empate = t.tabla.some(function (f, i) { return f.puesto <= 3 && t.tabla.some(function (g, j) { return i !== j && g.puesto === f.puesto; }); });
-    if (empate) { caja.appendChild(el("p", { class: "pk-aviso" }, t.etapa === "final" ? "Los empates en los puestos con premio se sortean en vivo." : "Si al final hay empate en un puesto con premio, se sortea en vivo.")); }
+    if (empate && t.etapa !== "final") { caja.appendChild(el("p", { class: "pk-aviso" }, "Si al final hay empate en un puesto con premio, se sortea en vivo.")); }
     var det = el("details");
     det.appendChild(el("summary", {}, "Respuestas correctas"));
     RONDAS.forEach(function (r) {
@@ -2241,6 +2231,7 @@
     var marcada, fijada = false, llego = false;
     /* Celular: el menú se corre de costado para que se vea dónde estás */
     function mostrarEnMenu(a) {
+      if (!a) { return; }
       var barra = document.querySelector(".side");
       var r = a.getBoundingClientRect(), libre = document.querySelector(".brand").getBoundingClientRect().right + 28;
       if (r.width && barra.scrollWidth > barra.clientWidth + 2 && (r.left < libre || r.right > barra.clientWidth - 12)) { barra.scrollLeft += r.left - libre; }
@@ -2250,6 +2241,7 @@
         marcada = id;
         Object.keys(PARTES).forEach(function (k) {
           var a = document.querySelector('.nav .sub a[href="#' + k + '"]');
+          if (!a) { return; }
           if (k === id) { a.setAttribute("aria-current", "true"); } else { a.removeAttribute("aria-current"); }
         });
         mostrarEnMenu(document.querySelector(id ? '.nav .sub a[href="#' + id + '"]' : '.nav a[aria-current="page"]'));
