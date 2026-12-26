@@ -11,6 +11,7 @@
 // muestra "ver canal" en lugar de online/offline. Nunca se rompe la página.
 
 import { handleAvisos } from "./avisos.js";
+import { rutaRankings } from "./rankings.js";
 import { ticketsAuto, ticketsAutoRuta } from "./tickets-auto.js";
 import { armarTablaTickets, tablaTickets, misTickets } from "./tickets-tabla.js";
 import { pickem, pickemLista } from "./pickem.js";
@@ -452,6 +453,7 @@ export default {
     const url = new URL(request.url);
     if (url.pathname === "/api/live" && request.method === "GET") { return live(request, env, ctx); }
     if (url.pathname === "/api/subs" && request.method === "GET") { return subsTotal(request, env, ctx); }
+    if (url.pathname === "/api/rankings" && request.method === "GET") { return rutaRankings(request, env, ctx); }
     // Avisos de videos nuevos (ver avisos.js)
     if (url.pathname === "/api/avisar") {
       const r = await handleAvisos(request, env, url);
