@@ -146,11 +146,14 @@ li::before {
 footer { margin-top: 28px; color: var(--muted); font-size: 0.95rem; display: flex; flex-direction: column; gap: 6px; }
 footer a { color: var(--text); }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+.volver { align-self: flex-start; display: inline-flex; align-items: center; min-height: 40px; color: inherit; font-weight: 700; text-decoration: none; opacity: .8; }
+.volver:hover { opacity: 1; text-decoration: underline; }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
+    <a class="volver" href="/">&larr; azmeyn.com</a>
     <h1>Rutina de <span>azmeyn</span></h1>
     <p class="rule">Casi todo va <b>al fallo o a 1 repetición del fallo (RIR 1)</b>. Pesado quiere decir cerca del tope de carga para esas repeticiones. Los números son series × repeticiones. Todos los días van 2 series de abdominales colgados (elevaciones de piernas).</p>
   </header>
