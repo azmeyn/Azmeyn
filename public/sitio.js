@@ -7,7 +7,7 @@
 
   /* enlaces viejos del tipo azmeyn.com/#contacto */
   if (cat === "inicio") {
-    var VIEJOS = { pickem: "/eventos#pickem" };
+    var VIEJOS = { pickem: "/eventos#pickem", ganadores: "/eventos#sorteos" };
     var ir = function () { var k = location.hash.slice(1); if (Object.prototype.hasOwnProperty.call(VIEJOS, k)) { location.replace(VIEJOS[k]); } };
     ir();
     window.addEventListener("hashchange", ir);
