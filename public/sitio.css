@@ -450,3 +450,5 @@ a.tarjeta:hover { border-color: var(--acento); }
 @media (min-width: 721px) { .m table.premios { table-layout: fixed; } .m table.premios th:nth-child(1) { width: 90px; } .m .parte table.premios th:nth-child(2) { width: 30%; } .m .parte table.premios th:nth-child(3) { width: 35%; } }
 @media (max-width: 560px) { .m .vista[data-r="sonidos"] .sonido { flex-basis: 140px; font-size: 13px; padding: 8px 10px; } }
 @media (max-width: 560px) { .m .comandos p { display: grid; gap: 2px; } }
+[data-spy] { scroll-margin-top: calc(var(--alto) + 16px); }
+.m [data-spy] + .parte { border-top: 1px solid var(--linea); padding-top: 32px; margin-top: 32px; }

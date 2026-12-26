@@ -3,12 +3,15 @@
 /posiciones      /eventos#pickem     302
 /sorteos         /eventos#sorteos    302
 /discord         /#discord           302
-/cuentas         /azmeyn#cuentas     302
-/contacto        /azmeyn#contacto    302
-/rutina          /azmeyn#rutina      302
+/cuentas         /#cuentas            302
+/contacto        /#contacto           302
+/rutina          /#rutina             302
 /canjes          /tienda#canjes      302
 /como-funciona   /tienda#puntos      302
 /preguntas       /tienda#preguntas   302
 # La tienda vieja del SoloBoom (puntos en pausa)
 /soloboom        /tienda             302
 /soloboom.html   /tienda             302
+# «Sobre Azmeyn» ahora está en el inicio
+/azmeyn          /                   302
+/azmeyn.html     /                   302

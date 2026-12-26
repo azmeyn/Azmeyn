@@ -7,7 +7,7 @@
 
   /* enlaces viejos del tipo azmeyn.com/#contacto */
   if (cat === "inicio") {
-    var VIEJOS = { pickem: "/eventos#pickem", cuentas: "/azmeyn#cuentas", contacto: "/azmeyn#contacto" };
+    var VIEJOS = { pickem: "/eventos#pickem" };
     var ir = function () { var k = location.hash.slice(1); if (Object.prototype.hasOwnProperty.call(VIEJOS, k)) { location.replace(VIEJOS[k]); } };
     ir();
     window.addEventListener("hashchange", ir);
@@ -47,12 +47,12 @@
     if (e.target.closest("a")) { cajon(false); }
   });
   /* al bajar, el menú marca por qué parte vas */
-  var partes = $$(".parte");
+  var partes = $$(".parte, [data-spy]");
   function marcar() {
     var grupo = $('.grupo[data-c="' + cat + '"]', menu);
     if (!grupo || !partes.length) { return; }
     var cual = partes[0];
-    partes.forEach(function (p) { if (p.getBoundingClientRect().top < window.innerHeight * 0.4) { cual = p; } });
+    partes.forEach(function (p) { if (p.getBoundingClientRect().top < Math.min(window.innerHeight * 0.4, 200)) { cual = p; } });
     if (window.scrollY > 0 && window.scrollY + window.innerHeight >= doc.documentElement.scrollHeight - 4) { cual = partes[partes.length - 1]; }
     if (window.scrollY < 8) { cual = partes.filter(function (p) { return p.id === location.hash.slice(1); })[0] || partes[0]; }
     $$("a", grupo).forEach(function (a) {
@@ -332,6 +332,12 @@
   /* si se llegó con #sección, se vuelve a acomodar cuando terminó de cargar */
   if (location.hash && partes.length) {
     var destino = doc.getElementById(location.hash.slice(1));
-    if (destino) { window.addEventListener("load", function () { destino.scrollIntoView(); marcar(); }); }
+    if (destino) {
+      var tocado = false;
+      ["wheel", "touchstart", "keydown", "mousedown"].forEach(function (t) { window.addEventListener(t, function () { tocado = true; }, { once: true, passive: true }); });
+      var acomodar = function () { if (!tocado) { destino.scrollIntoView(); marcar(); } };
+      window.addEventListener("load", acomodar);
+      if (window.ResizeObserver) { var ojo = new ResizeObserver(acomodar); ojo.observe($(".m-main")); setTimeout(function () { ojo.disconnect(); }, 4000); }
+    }
   }
 })();
