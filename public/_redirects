@@ -1,12 +1,14 @@
-# Direcciones de cada sección (200 = muestra la página sin cambiar la dirección)
-/posiciones      /pickem     200
-/discord         /           200
-/cuentas         /           200
-/contacto        /           200
-/canjes          /puntos-en-pausa   200
-/como-funciona   /puntos-en-pausa   200
-/sorteos         /soloboom-6   200
-/preguntas       /           302
-# Puntos en pausa (25/12): la tienda manda al inicio
-/soloboom        /           302
-/soloboom.html   /           302
+# Direcciones de antes: cada una lleva a su sección nueva
+/pickem          /eventos#pickem     302
+/posiciones      /eventos#pickem     302
+/sorteos         /eventos#sorteos    302
+/discord         /#discord           302
+/cuentas         /azmeyn#cuentas     302
+/contacto        /azmeyn#contacto    302
+/rutina          /azmeyn#rutina      302
+/canjes          /tienda#canjes      302
+/como-funciona   /tienda#puntos      302
+/preguntas       /tienda#preguntas   302
+# La tienda vieja del SoloBoom (puntos en pausa)
+/soloboom        /tienda             302
+/soloboom.html   /tienda             302
