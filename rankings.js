@@ -29,7 +29,7 @@ const CACHE_OK = 300;
 const CACHE_CON_FALLAS = 120;
 const ESPERA_MS = 8000;
 const PRESUPUESTO_MS = 12000;      // pasado esto no se piden más tandas
-const GUARDADO = "rankings:v1";   // última lista armada, en el KV
+const GUARDADO = "rankings:v2";   // última lista armada, en el KV
 const CADA_MS = 3600000;          // se rearma como mucho una vez por hora
 
 const EXCLUIDOS = new Set([
@@ -37,6 +37,8 @@ const EXCLUIDOS = new Set([
   "fossabot", "wizebot", "streamlabs",
   // no se muestra en la página (pedido del dueño)
   "glitchstudios",
+  // la cuenta de la propia plataforma (regala subs de promoción)
+  "twitch",
   // regalos y Bits anónimos: no son una persona
   "anonymous", "ananonymousgifter", "ananonymouscheerer"
 ]);
