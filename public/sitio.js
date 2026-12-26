@@ -55,7 +55,7 @@
     partes.forEach(function (p) { if (p.getBoundingClientRect().top < Math.min(window.innerHeight * 0.4, 200)) { cual = p; } });
     if (window.scrollY > 0 && window.scrollY + window.innerHeight >= doc.documentElement.scrollHeight - 4) { cual = partes[partes.length - 1]; }
     if (window.scrollY < 8) { cual = partes.filter(function (p) { return p.id === location.hash.slice(1); })[0] || partes[0]; }
-    $$("a", grupo).forEach(function (a) {
+    $$("a", grupo).concat($$("a.solo[data-r]", menu)).forEach(function (a) {
       if (a.getAttribute("data-r") === cual.getAttribute("data-r")) { a.setAttribute("aria-current", "page"); } else { a.removeAttribute("aria-current"); }
     });
   }
