@@ -229,7 +229,7 @@
   function mes(listas) {
     var cuadro = $("[data-cuadro] .cuerpo"), caja = $("[data-presentes] .cuerpo");
     if (!cuadro || !caja) { return; }
-    var presentes = fetch("/api/presentes").then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); });
+    var presentes = fetch("/api/presentes", { cache: "no-store" }).then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); });
     presentes.then(function (d) {
       caja.textContent = "";
       if (!d.tabla.length) { caja.appendChild(crear("p", "vacio", "Todavía no hay presentes este mes.")); return; }
