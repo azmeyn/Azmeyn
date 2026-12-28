@@ -97,3 +97,26 @@ a.tarjeta:hover { transform: translateY(-5px); border-color: rgba(255,255,255,.3
   .az-sorteo { padding: 20px 32px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* cuadro del mes y presentes (Comunidad) */
+.comu-mes { margin-bottom: 10px; }
+.comu-mes > .tarjeta { min-width: 0; }
+.comu-mes table { width: 100%; }
+.comu-mes td:nth-child(2) { white-space: normal; overflow-wrap: anywhere; word-break: break-word; }
+.cuadro { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.cuadro li { display: grid; gap: 2px; padding: 10px 14px; border-left: 4px solid var(--acento); border-radius: 10px; background: rgba(255,255,255,.04); }
+.cuadro small { color: #a9a9b8; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
+.cuadro b { font-size: 18px; overflow-wrap: anywhere; }
+
+/* animaciones sumadas: la línea del título se dibuja y los botones tienen un destello (solo transform) */
+.m .cabeza h1::after { transform-origin: left; animation: raya .7s cubic-bezier(.16,1,.3,1) both; }
+@keyframes raya { from { transform: scaleX(0); } }
+@media (hover: hover) {
+  .m .btn { position: relative; overflow: hidden; }
+  .m .btn::before { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 40%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.38), transparent); transform: translateX(-130%) skewX(-20deg); pointer-events: none; }
+  .m .btn:hover::before { transform: translateX(330%) skewX(-20deg); transition: transform .55s ease; }
+}
+
+/* en vivo, en celu angosto: que «en vivo» y «Menú» no se partan en dos renglones */
+.m-boton, .m-estado .dir { white-space: nowrap; }
+@media (max-width: 420px) { .m-top { gap: 6px; padding-inline: 8px; } .m-top .m-boton, .m-top .m-estado .dir { padding-inline: 8px; } .m-top .m-estado { gap: 6px; } }

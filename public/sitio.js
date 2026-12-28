@@ -205,9 +205,11 @@
       });
     }
     function pedir(url) { return fetch(url).then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); }); }
-    pedir("/api/rankings").then(function (d) {
+    var listas = pedir("/api/rankings");
+    listas.then(function (d) {
       ["regaladas", "subs", "bits", "kick"].forEach(function (k) { datos[k] = d[k] || null; });
     }).catch(function () { datos.regaladas = datos.subs = datos.bits = datos.kick = null; }).then(pintar);
+    mes(listas);
     ["watchtime", "alltime"].forEach(function (k) {
       pedir(SE + k + "?limit=20").then(function (d) {
         datos[k] = (d.users || []).map(function (u) { return { usuario: u.username, cantidad: u.minutes !== undefined ? u.minutes : u.points }; })
@@ -220,6 +222,50 @@
         $$("[data-periodo]").forEach(function (o) { o.setAttribute("aria-pressed", String(o === b)); });
         pintar();
       });
+    });
+  }
+
+  /* ---------- presentes y cuadro del mes (solo datos reales; lo que no hay, no se muestra) ---------- */
+  function mes(listas) {
+    var cuadro = $("[data-cuadro] .cuerpo"), caja = $("[data-presentes] .cuerpo");
+    if (!cuadro || !caja) { return; }
+    var presentes = fetch("/api/presentes").then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); });
+    presentes.then(function (d) {
+      caja.textContent = "";
+      if (!d.tabla.length) { caja.appendChild(crear("p", "vacio", "Todavía no hay presentes este mes.")); return; }
+      var t = crear("table"), cab = crear("thead"), tr = crear("tr"), tb = crear("tbody");
+      ["Puesto", "Usuario", "Presentes"].forEach(function (x) { tr.appendChild(crear("th", "", x)); });
+      cab.appendChild(tr); t.appendChild(cab);
+      d.tabla.forEach(function (f, i) {
+        var r = crear("tr");
+        r.appendChild(crear("td", "", String(i + 1)));
+        r.appendChild(crear("td", "", f.usuario + (f.plataforma === "kick" ? " (Kick)" : "")));
+        r.appendChild(crear("td", "", String(f.presentes)));
+        tb.appendChild(r);
+      });
+      t.appendChild(tb); caja.appendChild(t);
+      caja.appendChild(crear("p", "nota", d.total === 1 ? "1 persona este mes" : d.total + " personas este mes"));
+    }).catch(function () { caja.textContent = ""; caja.appendChild(crear("p", "vacio", "Ahora no se puede traer esta tabla.")); });
+
+    var nada = function () { return null; };
+    Promise.all([presentes.catch(nada), listas.catch(nada)]).then(function (x) {
+      var p = x[0], r = x[1] || {};
+      var primero = function (l) { return l && l.length ? l[0].usuario : ""; };
+      var menciones = [
+        ["Más presente", p && primero(p.tabla)],
+        ["Regaló subs", primero(r.regaladas && r.regaladas.mes)],
+        ["Bits", primero(r.bits && r.bits.mes)],
+        ["Más antigüedad de sub", primero(r.subs && r.subs.todo)]
+      ].filter(function (m) { return m[1]; });
+      cuadro.textContent = "";
+      if (!menciones.length) { cuadro.appendChild(crear("p", "vacio", "Todavía no hay menciones este mes.")); return; }
+      var ul = crear("ul", "cuadro");
+      menciones.forEach(function (m) {
+        var li = crear("li");
+        li.appendChild(crear("small", "", m[0])); li.appendChild(crear("b", "", m[1]));
+        ul.appendChild(li);
+      });
+      cuadro.appendChild(ul);
     });
   }
 
