@@ -77,7 +77,10 @@
     var a = crear("a", clase), img = crear("img"), t = crear("span", "", v.title || "Directo");
     a.href = enlace(v.url); a.target = "_blank"; a.rel = "noopener";
     if (imagen(v.thumbnail)) { img.src = v.thumbnail; } img.alt = ""; img.loading = "lazy";
-    a.appendChild(img); a.appendChild(t);
+    a.appendChild(img);
+    var f = new Date(v.date || "");
+    if (clase === "video" && !isNaN(f)) { a.appendChild(crear("small", "", f.toLocaleDateString("es-AR", { day: "numeric", month: "long" }))); }
+    a.appendChild(t);
     return a;
   }
   function llenar(id, cuantos, clase) {

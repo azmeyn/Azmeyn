@@ -1,0 +1,99 @@
+/* Diseño provisorio (27/12): base «premium» + redes y ganador «dinámicos». Se saca borrando este
+   archivo, diseno.js y sus dos líneas en el <head> de las 7 páginas. */
+@font-face { font-family: "Barlow C"; font-weight: 700; font-display: swap; src: url(/fonts/barlow-condensed-latin-700-normal.woff2) format("woff2"); }
+
+:root { --fondo: #0e0f17; --panel: rgba(255,255,255,.045); --linea: rgba(255,255,255,.1); --radio: 20px; }
+
+/* luz de fondo: fija y quieta, para no gastar equipo */
+body.m::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(900px 560px at 62% 0,rgba(122,88,220,.3),transparent 70%), radial-gradient(700px 600px at 0 70%,rgba(255,61,129,.13),transparent 70%), radial-gradient(800px 700px at 100% 100%,rgba(60,130,220,.15),transparent 70%); }
+/* jerarquía: 1) título de página, 2) título de sección, 3) subtítulo, 4) texto */
+.m .cabeza h1 { font: 700 clamp(46px,7vw,78px)/.95 "Barlow C", sans-serif; text-transform: uppercase; letter-spacing: .005em; }
+.m .cabeza h1::after { content: ""; display: block; width: 76px; height: 5px; margin-top: 12px; border-radius: 99px; background: linear-gradient(90deg,var(--acento),#8a5cff); }
+.m .parte > h2.parte-t { display: flex; align-items: center; gap: 12px; font-size: 23px; letter-spacing: -.015em; }
+.m .parte > h2.parte-t::before { content: ""; flex: none; width: 5px; height: 1.1em; border-radius: 99px; background: linear-gradient(180deg,var(--acento),#8a5cff); }
+.m .parte h2:not(.parte-t) { font: 700 13px/1.3 "Inter", sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #c4b2ff; margin: 26px 0 10px; }
+.m .nota, .m .cabeza span { font-size: 14.5px; line-height: 1.6; max-width: 68ch; }
+
+/* directos grabados: fecha arriba, título en dos renglones */
+.video small { display: block; position: relative; z-index: 1; margin: 12px 14px 0; color: var(--apagado); font: 700 11px/1.2 "Inter", sans-serif; letter-spacing: .12em; text-transform: uppercase; }
+.m .video span { position: relative; z-index: 1; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin: 6px 14px 14px; padding: 0; min-height: 2.7em; font-size: 14.5px; font-weight: 700; line-height: 1.35; clip-path: inset(0 0 1px 0); }
+.video:hover { border-color: rgba(255,61,129,.6); }
+
+/* movimiento al pasar el mouse */
+.m-menu a, .m-menu .cat, .fila, .dir, .soc, .chip, .sonido { transition: transform .25s cubic-bezier(.16,1,.3,1), background .2s, color .2s, border-color .2s, box-shadow .25s; }
+.m-menu a:hover, .m-menu .cat:hover, .fila:hover { transform: translateX(4px); }
+.fila:hover { background: rgba(255,255,255,.06); border-radius: 8px; }
+.soc:hover, .dir:hover { transform: translateY(-3px); }
+.soc[href*="discord"]:hover { color: #8b96f8; } .soc[href*="youtube"]:hover { color: #ff4d6d; }
+.soc[href*="instagram"]:hover { color: #f56fa0; } .soc[href*="tiktok"]:hover { color: #25f4ee; } .soc[href*="x.com"]:hover { color: #fff; }
+.tarjeta, .video, .sb-cifras div, .sb-puestos div { transition: transform .3s cubic-bezier(.16,1,.3,1), border-color .25s, box-shadow .3s; }
+.video img { transition: transform .5s cubic-bezier(.16,1,.3,1); }
+.video:hover { transform: translateY(-5px); } .video:hover img { transform: scale(1.07); }
+.sb-cifras div:hover, .sb-puestos div:hover { transform: translateY(-4px); border-color: var(--acento); }
+.btn { transition: transform .2s, box-shadow .2s, filter .2s; }
+.btn:hover { transform: translateY(-2px); box-shadow: 0 10px 24px -8px var(--acento); filter: brightness(1.06); }
+.btn:active, .sonido:active, .chip:active { transform: scale(.96); }
+.sonido { border-radius: 999px; }
+.sonido:hover { transform: translateY(-3px); }
+.sonido.suena { position: relative; box-shadow: 0 0 0 1px var(--acento), 0 10px 26px -12px var(--acento); }
+.sonido.suena::after { content: ""; width: 16px; height: 14px; margin-left: auto; flex: none; transform-origin: bottom;
+  background: linear-gradient(var(--acento),var(--acento)) 0 100%/4px 60% no-repeat, linear-gradient(var(--acento),var(--acento)) 6px 100%/4px 100% no-repeat, linear-gradient(var(--acento),var(--acento)) 12px 100%/4px 40% no-repeat;
+  animation: eq .5s ease-in-out infinite alternate; }
+@keyframes eq { to { transform: scaleY(.35); } }
+.m tbody tr { transition: background .2s; }
+.m tbody tr:hover { background: rgba(255,255,255,.055); }
+::selection { background: var(--acento); color: #14080d; }
+.tarjeta:focus-visible, .video:focus-visible, .btn:focus-visible, .sonido:focus-visible, .chip:focus-visible { outline: 3px solid #28c8dc; outline-offset: 3px; }
+.cifra b { font-variant-numeric: tabular-nums; }
+
+/* tarjetas, reproductor y menú */
+.tarjeta, .video, .sb-top { box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 18px 40px -24px #000; }
+.player { border-radius: 22px; box-shadow: 0 40px 90px -30px rgba(122,88,220,.55); }
+a.tarjeta:hover { transform: translateY(-5px); border-color: rgba(255,255,255,.3); }
+.m-menu a[aria-current="page"] { border-radius: 999px; box-shadow: none; }
+
+/* cuentas y rutina */
+#cuentas .tarjeta { padding: 22px; background: linear-gradient(135deg,rgba(138,92,255,.22),rgba(255,255,255,.03) 60%); }
+#cuentas .tarjeta h3 { font-size: 20px; }
+.rutina > div { border-top-width: 3px; }
+.rutina > div.hoy { background: linear-gradient(160deg,rgba(255,61,129,.18),rgba(255,255,255,.03) 60%); }
+
+/* redes sociales: cada una con su logo y su color (los pone diseno.js) */
+.red.tw { --c: #9146ff; } .red.kk { --c: #53fc18; --tinta: #062100; } .red.yt { --c: #ff0033; }
+.red.tt { --c: #25f4ee; --fondo-ic: #000; } .red.ig { --c: #e1306c; --fondo-ic: radial-gradient(circle at 28% 108%,#fdc15a 0,#f5533d 32%,#d62976 55%,#8a3ab9 75%,#4f5bd5 100%); } .red.xx { --c: #eceaf0; --fondo-ic: #000; }
+#quien .grilla { grid-template-columns: repeat(4,minmax(0,1fr)); }
+.red.con-logo { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 14px; margin: 0; border-width: 2px; background: var(--panel); background: linear-gradient(160deg,color-mix(in srgb,var(--c) 24%,var(--panel)),var(--panel) 70%); box-shadow: 0 16px 26px -18px #000; }
+.red.con-logo h3 { margin: 0; } .red.con-logo p { margin: 0; color: var(--apagado); font-size: 13px; overflow-wrap: anywhere; }
+.red.con-logo > div { position: relative; z-index: 1; min-width: 0; }
+.red.con-logo:nth-child(-n+2) { grid-column: span 2; min-height: 190px; padding: 24px; }
+.red.con-logo:nth-child(-n+2) h3 { font: 700 40px/1 "Barlow C", sans-serif; text-transform: uppercase; }
+.ic-red { display: grid; place-items: center; position: relative; z-index: 1; flex: none; width: 52px; height: 52px; border-radius: 14px; background: var(--fondo-ic,var(--c)); color: var(--tinta,#fff); transition: transform .35s cubic-bezier(.16,1,.3,1); }
+.ic-red svg { width: 28px; height: 28px; }
+.red:nth-child(-n+2) .ic-red { width: 76px; height: 76px; } .red:nth-child(-n+2) .ic-red svg { width: 42px; height: 42px; }
+.red.tt .ic-red svg { filter: drop-shadow(2px 1px 0 #fe2c55) drop-shadow(-2px -1px 0 #25f4ee); }
+.red.con-logo:hover .ic-red { transform: scale(1.1) rotate(-6deg); }
+.marca-red { position: absolute; right: -22px; bottom: -26px; width: 140px; height: 140px; opacity: .11; color: var(--c); transform: rotate(-14deg); transition: transform .5s cubic-bezier(.16,1,.3,1), opacity .3s; }
+.marca-red svg { width: 100%; height: 100%; }
+.red.con-logo:hover .marca-red { opacity: .28; transform: rotate(4deg) scale(1.15); }
+
+/* último ganador (Eventos) */
+.az-sorteo { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 14px; margin-bottom: 16px; padding: 26px 40px; background: var(--panel); border: 2px dashed var(--acento); border-radius: var(--radio);
+  -webkit-mask: radial-gradient(circle 18px at 0 50%,transparent 98%,#000) left/51% 100% no-repeat, radial-gradient(circle 18px at 100% 50%,transparent 98%,#000) right/51% 100% no-repeat;
+  mask: radial-gradient(circle 18px at 0 50%,transparent 98%,#000) left/51% 100% no-repeat, radial-gradient(circle 18px at 100% 50%,transparent 98%,#000) right/51% 100% no-repeat; }
+.az-sorteo canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.az-pastilla { align-self: flex-start; padding: 5px 12px; border-radius: 99px; background: rgba(255,255,255,.08); font-size: 13px; font-weight: 700; }
+.m .az-sorteo p { margin: 0; }
+.az-grande > span:first-child { display: inline-block; }
+.az-solo-voz { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.m .az-sorteo .az-grande { font: 700 clamp(36px,6vw,72px)/1 "Barlow C",sans-serif; text-transform: uppercase; color: var(--acento); overflow-wrap: anywhere; }
+.m .az-sorteo .btn { align-self: flex-start; border: 1px solid transparent; cursor: pointer; font: inherit; font-weight: 800; }
+
+@media (max-width: 960px) {
+  #quien .grilla { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+  .red.con-logo:nth-child(-n+2) { grid-column: span 1; min-height: 150px; padding: 16px; }
+  .red:nth-child(-n+2) .ic-red { width: 60px; height: 60px; } .red:nth-child(-n+2) .ic-red svg { width: 34px; height: 34px; }
+  .red.con-logo:nth-child(-n+2) h3 { font-size: 32px; }
+  .az-sorteo { padding: 20px 32px; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
