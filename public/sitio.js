@@ -227,8 +227,8 @@
 
   /* ---------- presentes y cuadro del mes (solo datos reales; lo que no hay, no se muestra) ---------- */
   function mes(listas) {
-    var cuadro = $("[data-cuadro] .cuerpo"), caja = $("[data-presentes] .cuerpo"), record = $("[data-rachas] .cuerpo");
-    if (!cuadro || !caja) { return; }   // la de rachas es aparte: una página guardada de antes no la tiene
+    var cuadro = $("[data-cuadro] .cuerpo"), caja = $("[data-presentes] .cuerpo"), record = $("[data-rachas] .cuerpo"), siempre = $("[data-historicos] .cuerpo");
+    if (!cuadro || !caja) { return; }   // las otras dos son aparte: una página guardada de antes no las tiene
     var presentes = fetch("/api/presentes", { cache: "no-store" }).then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); });
     var ranking = function (donde, filas, columna, dato, vacio) {
       donde.textContent = "";
@@ -248,9 +248,13 @@
     presentes.then(function (d) {
       ranking(caja, d.tabla, "Presentes", "presentes", "Todavía no hay presentes este mes.");
       if (d.tabla.length) { caja.appendChild(crear("p", "nota", d.total === 1 ? "1 persona este mes" : d.total + " personas este mes")); }
+      if (siempre) {
+        ranking(siempre, d.historico || [], "Presentes", "presentes", "Todavía no hay presentes.");
+        if (d.totalHistorico) { siempre.appendChild(crear("p", "nota", d.totalHistorico === 1 ? "1 persona en total" : d.totalHistorico + " personas en total")); }
+      }
       if (record) { ranking(record, d.rachas || [], "Racha", "racha", "Todavía no hay rachas anotadas."); }
     }).catch(function () {
-      [caja, record].filter(Boolean).forEach(function (c) { c.textContent = ""; c.appendChild(crear("p", "vacio", "Ahora no se puede traer esta tabla.")); });
+      [caja, siempre, record].filter(Boolean).forEach(function (c) { c.textContent = ""; c.appendChild(crear("p", "vacio", "Ahora no se puede traer esta tabla.")); });
     });
 
     var nada = function () { return null; };
