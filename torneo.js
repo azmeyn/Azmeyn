@@ -12,7 +12,7 @@ const MAXIMO = 256;                     // tope técnico contra abusos, no es un
 const UN_DIA = 86400000;
 
 // Torneos con fecha propia. Después de estos, hay uno el día 15 de cada mes.
-const FIJOS = [{ fecha: "2026-12-30", nombre: "Torneo 1v1", premio: "1.350 RP" }];
+const FIJOS = [{ fecha: "2026-12-30", nombre: "Torneo 1v1", premio: "1.350 RP o 10 USD" }];
 const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
 
 function armarTorneo(fecha, nombre, premio, id) {

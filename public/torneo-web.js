@@ -36,7 +36,7 @@
     var gente = d.anotados || [];
     if (d.nombre !== "Torneo 1v1") { $("t-nombre").textContent = d.nombre; }
     $("t-premio").textContent = d.premio || "A confirmar";
-    $("t-premio-nota").textContent = d.premio ? "una skin para el campeón" : "se anuncia antes del torneo";
+    $("t-premio-nota").textContent = d.premio ? "" : "se anuncia antes del torneo";
     $("t-fecha").textContent = enArg(d.empieza);
     $("t-cierre").textContent = enArg(d.cierra) + " a las 18:30";
     $("t-cuantos").textContent = gente.length;
