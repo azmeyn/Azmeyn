@@ -227,25 +227,31 @@
 
   /* ---------- presentes y cuadro del mes (solo datos reales; lo que no hay, no se muestra) ---------- */
   function mes(listas) {
-    var cuadro = $("[data-cuadro] .cuerpo"), caja = $("[data-presentes] .cuerpo");
-    if (!cuadro || !caja) { return; }
+    var cuadro = $("[data-cuadro] .cuerpo"), caja = $("[data-presentes] .cuerpo"), record = $("[data-rachas] .cuerpo");
+    if (!cuadro || !caja) { return; }   // la de rachas es aparte: una página guardada de antes no la tiene
     var presentes = fetch("/api/presentes", { cache: "no-store" }).then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); });
-    presentes.then(function (d) {
-      caja.textContent = "";
-      if (!d.tabla.length) { caja.appendChild(crear("p", "vacio", "Todavía no hay presentes este mes.")); return; }
+    var ranking = function (donde, filas, columna, dato, vacio) {
+      donde.textContent = "";
+      if (!filas.length) { donde.appendChild(crear("p", "vacio", vacio)); return; }
       var t = crear("table"), cab = crear("thead"), tr = crear("tr"), tb = crear("tbody");
-      ["Puesto", "Usuario", "Presentes"].forEach(function (x) { tr.appendChild(crear("th", "", x)); });
+      ["Puesto", "Usuario", columna].forEach(function (x) { tr.appendChild(crear("th", "", x)); });
       cab.appendChild(tr); t.appendChild(cab);
-      d.tabla.forEach(function (f, i) {
+      filas.forEach(function (f, i) {
         var r = crear("tr");
         r.appendChild(crear("td", "", String(i + 1)));
         r.appendChild(crear("td", "", f.usuario + (f.plataforma === "kick" ? " (Kick)" : "")));
-        r.appendChild(crear("td", "", String(f.presentes)));
+        r.appendChild(crear("td", "", String(f[dato])));
         tb.appendChild(r);
       });
-      t.appendChild(tb); caja.appendChild(t);
-      caja.appendChild(crear("p", "nota", d.total === 1 ? "1 persona este mes" : d.total + " personas este mes"));
-    }).catch(function () { caja.textContent = ""; caja.appendChild(crear("p", "vacio", "Ahora no se puede traer esta tabla.")); });
+      t.appendChild(tb); donde.appendChild(t);
+    };
+    presentes.then(function (d) {
+      ranking(caja, d.tabla, "Presentes", "presentes", "Todavía no hay presentes este mes.");
+      if (d.tabla.length) { caja.appendChild(crear("p", "nota", d.total === 1 ? "1 persona este mes" : d.total + " personas este mes")); }
+      if (record) { ranking(record, d.rachas || [], "Racha", "racha", "Todavía no hay rachas anotadas."); }
+    }).catch(function () {
+      [caja, record].filter(Boolean).forEach(function (c) { c.textContent = ""; c.appendChild(crear("p", "vacio", "Ahora no se puede traer esta tabla.")); });
+    });
 
     var nada = function () { return null; };
     Promise.all([presentes.catch(nada), listas.catch(nada)]).then(function (x) {

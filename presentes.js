@@ -42,6 +42,7 @@ export async function rutaPresente(url, env, ay) {
     m: mes,
     n: antes.m === mes ? antes.n + 1 : 1
   };
+  nuevo.r = Math.max(antes.r || antes.s || 0, nuevo.s);   // récord: la racha más larga que tuvo, aunque después se corte
   await ay.kvPut(env, donde, JSON.stringify(nuevo), { metadata: nuevo });
   return ay.plain("@" + user + " presente ✅ · este mes: " + nuevo.n + (nuevo.s > 1 ? " · " + nuevo.s + " directos seguidos" : ""));
 }
@@ -49,20 +50,24 @@ export async function rutaPresente(url, env, ay) {
 async function armar(env, hoy) {
   const mes = hoy.slice(0, 7);
   const ocultos = new Set(String(env.PRESENTES_OCULTOS || "").toLowerCase().split(/[\s,]+/));
-  const filas = [];
+  const filas = [];    // presentes del mes
+  const rachas = [];   // récord de cada uno, de cualquier mes
   let cursor;
   do {
     const tanda = await env.CHECKINS.list({ prefix: "as:", cursor: cursor });
     for (const k of tanda.keys) {
       const r = k.metadata;
       const usuario = k.name.slice(5);
-      if (!r || r.m !== mes || ocultos.has(usuario)) { continue; }
-      filas.push({ usuario: usuario, plataforma: k.name[3] === "k" ? "kick" : "twitch", presentes: r.n });
+      if (!r || ocultos.has(usuario) || NO_PARTICIPAN.has(usuario)) { continue; }
+      const plataforma = k.name[3] === "k" ? "kick" : "twitch";
+      rachas.push({ usuario: usuario, plataforma: plataforma, racha: r.r || r.s });
+      if (r.m === mes) { filas.push({ usuario: usuario, plataforma: plataforma, presentes: r.n }); }
     }
     cursor = tanda.list_complete ? undefined : tanda.cursor;
   } while (cursor);
   filas.sort(function (a, b) { return b.presentes - a.presentes || a.usuario.localeCompare(b.usuario); });
-  return { mes: mes, hecho: Date.now(), total: filas.length, tabla: filas.slice(0, TOPE) };
+  rachas.sort(function (a, b) { return b.racha - a.racha || a.usuario.localeCompare(b.usuario); });
+  return { mes: mes, hecho: Date.now(), total: filas.length, tabla: filas.slice(0, TOPE), rachas: rachas.slice(0, TOPE) };
 }
 
 export async function rutaPresentes(request, env, ctx, ay) {
@@ -74,14 +79,14 @@ export async function rutaPresentes(request, env, ctx, ay) {
   try {
     const hoy = ay.diaDeJuego(Date.now());
     datos = await env.CHECKINS.get(TABLA, "json");
-    if (!datos || datos.mes !== hoy.slice(0, 7) || Date.now() - datos.hecho > CADA_MS) {
+    if (!datos || !datos.rachas || datos.mes !== hoy.slice(0, 7) || Date.now() - datos.hecho > CADA_MS) {
       datos = await armar(env, hoy);
       try { await env.CHECKINS.put(TABLA, JSON.stringify(datos)); } catch (e) { }
     }
   } catch (e) {
     console.log("presentes: " + (e && e.message));
   }
-  const res = new Response(JSON.stringify(datos ? { mes: datos.mes, total: datos.total, tabla: datos.tabla } : { error: true }), {
+  const res = new Response(JSON.stringify(datos ? { mes: datos.mes, total: datos.total, tabla: datos.tabla, rachas: datos.rachas } : { error: true }), {
     status: datos ? 200 : 503,
     headers: { "content-type": "application/json; charset=utf-8", "cache-control": datos ? "public, max-age=60, s-maxage=300" : "no-store" }
   });

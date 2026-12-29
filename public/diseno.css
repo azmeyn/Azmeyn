@@ -99,8 +99,13 @@ a.tarjeta:hover { transform: translateY(-5px); border-color: rgba(255,255,255,.3
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
 /* cuadro del mes y presentes (Comunidad) */
+.comu-cuadro { margin-bottom: 16px; }
 .comu-mes { margin-bottom: 10px; }
-.comu-mes > .tarjeta { min-width: 0; }
+.comu-mes { align-items: stretch; }
+.comu-mes > .tarjeta { min-width: 0; margin: 0; }
+/* menciones: de a dos en pantallas medianas (la que queda sola ocupa todo) y en una fila en compu */
+@media (min-width: 701px) and (max-width: 1099px) { .comu-cuadro .cuadro { grid-template-columns: repeat(2, minmax(0, 1fr)); } .comu-cuadro .cuadro li:last-child:nth-child(odd) { grid-column: 1 / -1; } }
+@media (min-width: 1100px) { .comu-cuadro .cuadro { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); } }
 .comu-mes table { width: 100%; }
 .comu-mes td:nth-child(2) { white-space: normal; overflow-wrap: anywhere; word-break: break-word; }
 .cuadro { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
