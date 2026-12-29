@@ -125,7 +125,7 @@ body.en-vivo .primera { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); }
 .videos-v { --cols: 4; --hueco: 14px; display: flex; flex-wrap: wrap; align-items: stretch; gap: var(--hueco); }
 .videos-v > .vacio { flex: 1 1 100%; }
 .videos-v .vid { flex: 0 0 calc((100% - (var(--cols) - 1) * var(--hueco)) / var(--cols)); min-width: 0; }
-.videos-v .vid-mas { flex: 1 1 calc((100% - (var(--cols) - 1) * var(--hueco)) / var(--cols)); display: flex; flex-direction: column; justify-content: center; gap: 10px; }
+.videos-v .vid-mas { flex: 1 1 calc((100% - (var(--cols) - 1) * var(--hueco)) / var(--cols)); display: flex; flex-direction: column; justify-content: center; gap: var(--hueco); }
 .m .vid { display: flex; flex-direction: column; border: 1px solid var(--linea); border-radius: var(--radio); background: var(--panel); overflow: hidden; text-decoration: none; transition: transform .25s, border-color .25s; }
 .m .vid:hover { transform: translateY(-4px); border-color: var(--acento); }
 .vid-img { position: relative; display: block; aspect-ratio: 9 / 16; background: linear-gradient(160deg, rgba(138,92,255,.35), rgba(255,61,129,.2)); }
@@ -134,11 +134,13 @@ body.en-vivo .primera { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); }
 .vid-img i { position: absolute; right: 10px; bottom: 10px; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--acento); color: #14080d; font-style: normal; font-size: 15px; box-shadow: 0 6px 18px rgba(0,0,0,.45); }
 .vid small { margin: 12px 14px 0; color: var(--apagado); font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
 .vid-t { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin: 6px 14px 14px; font-size: 14px; font-weight: 700; line-height: 1.35; }
-.m .vid-mas a { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px; flex: 1; max-height: 110px; padding: 14px 20px; border: 1px solid var(--linea); border-radius: var(--radio); background: var(--panel); text-decoration: none; transition: border-color .2s; }
+.m .vid-mas a { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px; flex: 1; padding: 14px 20px; border: 1px solid var(--linea); border-radius: var(--radio); background: var(--panel); text-decoration: none; transition: border-color .2s; }
 .m .vid-mas a:hover { border-color: var(--acento); }
 .vid-mas svg { width: 28px; height: 28px; }
 .vid-mas b { font: 800 16px/1.3 "Montserrat", sans-serif; }
 .vid-mas span { color: var(--apagado); font-size: 13px; white-space: nowrap; }
+
+.m .vista[data-r="torneo"] .cifra-caja { margin-bottom: 16px; }
 
 /* ---------- tarjeta del Discord ---------- */
 .m .disco { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 18px; align-items: center; padding: 20px; }
