@@ -1,17 +1,15 @@
 # Direcciones de antes: cada una lleva a su sección nueva
-/pickem          /eventos#pickem     302
-/posiciones      /eventos#pickem     302
+/pickem          /soloboom#pickem    302
+/posiciones      /soloboom#pickem    302
 /sorteos         /eventos#sorteos    302
 /discord         /#discord           302
-/cuentas         /#cuentas            302
+/cuentas         /contenido#cuentas  302
 /contacto        /#contacto           302
-/rutina          /#rutina             302
 /canjes          /tienda#canjes      302
 /como-funciona   /tienda#puntos      302
 /preguntas       /tienda#preguntas   302
-# La tienda vieja del SoloBoom (puntos en pausa)
-/soloboom        /tienda             302
-/soloboom.html   /tienda             302
+# La tienda vieja del SoloBoom: /soloboom ahora es la sección SoloBoom
+/soloboom.html   /soloboom           302
 # «Sobre Azmeyn» ahora está en el inicio
 /azmeyn          /                   302
 /azmeyn.html     /                   302

@@ -11,6 +11,7 @@
 // muestra "ver canal" en lugar de online/offline. Nunca se rompe la página.
 
 import { handleAvisos } from "./avisos.js";
+import { rutaVideos } from "./videos.js";
 import { rutaRankings } from "./rankings.js";
 import { rutaPresente, rutaPresentes, noParticipa } from "./presentes.js";
 import { ticketsAuto, ticketsAutoRuta } from "./tickets-auto.js";
@@ -460,6 +461,7 @@ export default {
     if (url.pathname === "/api/rankings" && request.method === "GET") { return rutaRankings(request, env, ctx); }
     if (url.pathname === "/api/presentes" && request.method === "GET") { return rutaPresentes(request, env, ctx, { diaDeJuego: diaDeJuego }); }
     if (url.pathname === "/api/torneo" && request.method === "GET") { return rutaTorneo(request, env, ctx); }
+    if (url.pathname === "/api/videos" && request.method === "GET") { return rutaVideos(request, env, ctx); }
     // Avisos de videos nuevos (ver avisos.js)
     if (url.pathname === "/api/avisar") {
       const r = await handleAvisos(request, env, url);

@@ -5,9 +5,12 @@
   var $ = function (s, c) { return (c || doc).querySelector(s); };
   var $$ = function (s, c) { return [].slice.call((c || doc).querySelectorAll(s)); };
 
-  /* enlaces viejos del tipo azmeyn.com/#contacto */
-  if (cat === "inicio") {
-    var VIEJOS = { pickem: "/eventos#pickem", ganadores: "/eventos#sorteos" };
+  /* enlaces viejos del tipo azmeyn.com/#rutina: saltan solos a su lugar nuevo */
+  var VIEJOS = {
+    inicio: { pickem: "/soloboom#pickem", ganadores: "/eventos#sorteos", cuentas: "/contenido#cuentas", rutina: "/rutina", quien: "/contenido#redes" },
+    eventos: { pickem: "/soloboom#pickem" }
+  }[cat === "eventos" || cat === "inicio" ? cat : ""];
+  if (VIEJOS) {
     var ir = function () { var k = location.hash.slice(1); if (Object.prototype.hasOwnProperty.call(VIEJOS, k)) { location.replace(VIEJOS[k]); } };
     ir();
     window.addEventListener("hashchange", ir);
@@ -20,47 +23,18 @@
     return e;
   }
 
-  /* ---------- menú ---------- */
-  var menu = $(".m-menu"), velo = $(".m-velo"), boton = $(".m-boton");
-  var foco = 0;
-  function cajon(abrir) {
-    if (!abrir && !menu.classList.contains("abierto")) { return; }
-    clearTimeout(foco);
-    menu.classList.toggle("abierto", abrir);
-    $(".m-main").inert = abrir;
-    velo.hidden = !abrir;
-    boton.setAttribute("aria-expanded", String(abrir));
-    if (abrir) { foco = setTimeout(function () { $("a, button", menu).focus(); }, 220); } else if (menu.contains(doc.activeElement)) { boton.focus(); }
-  }
-  boton.addEventListener("click", function () { cajon(!menu.classList.contains("abierto")); });
-  velo.addEventListener("click", function () { cajon(false); });
-  doc.addEventListener("keydown", function (e) { if (e.key === "Escape") { cajon(false); } });
-  menu.addEventListener("click", function (e) {
-    var c = e.target.closest(".cat");
-    if (c) {
-      var g = c.parentNode;
-      if (g.getAttribute("data-c") === cat) {
-        c.setAttribute("aria-expanded", String(g.classList.toggle("abierto")));
-      } else { location.href = c.getAttribute("data-href"); }
-      return;
-    }
-    if (e.target.closest("a")) { cajon(false); }
-  });
-  /* al bajar, el menú marca por qué parte vas */
-  var partes = $$(".parte, [data-spy]");
+  /* ---------- botones de la página: marcan por qué parte vas ---------- */
+  var partes = $$(".parte[id], .ancla[id]"), botones = $$('.subnav a[href^="#"]');
   function marcar() {
-    var grupo = $('.grupo[data-c="' + cat + '"]', menu);
-    if (!grupo || !partes.length) { return; }
+    if (!botones.length || !partes.length) { return; }
     var cual = partes[0];
-    partes.forEach(function (p) { if (p.getBoundingClientRect().top < Math.min(window.innerHeight * 0.4, 200)) { cual = p; } });
+    partes.forEach(function (p) { if (!p.hidden && p.getBoundingClientRect().top < Math.min(window.innerHeight * 0.4, 220)) { cual = p; } });
     if (window.scrollY > 0 && window.scrollY + window.innerHeight >= doc.documentElement.scrollHeight - 4) { cual = partes[partes.length - 1]; }
-    if (window.scrollY < 8) { cual = partes.filter(function (p) { return p.id === location.hash.slice(1); })[0] || partes[0]; }
-    $$("a", grupo).concat($$("a.solo[data-r]", menu)).forEach(function (a) {
-      if (a.getAttribute("data-r") === cual.getAttribute("data-r")) { a.setAttribute("aria-current", "page"); } else { a.removeAttribute("aria-current"); }
+    botones.forEach(function (a) {
+      if (a.getAttribute("href") === "#" + cual.id) { a.setAttribute("aria-current", "true"); } else { a.removeAttribute("aria-current"); }
     });
   }
   window.addEventListener("scroll", marcar, { passive: true });
-  window.addEventListener("hashchange", function () { setTimeout(marcar, 50); });
   marcar();
 
   $$("[data-anio]").forEach(function (e) { e.textContent = new Date().getFullYear(); });
@@ -144,6 +118,7 @@
       $("em", a).textContent = vivo[p] === true ? "en vivo" : "offline";
       a.setAttribute("aria-label", vivo[p] === true ? NOMBRES[p] + ": en vivo" : "Ver canal de " + NOMBRES[p]);
     });
+    doc.body.classList.toggle("en-vivo", vivo.twitch === true || vivo.kick === true);
     doc.title = (vivo.twitch === true || vivo.kick === true ? "● " : "") + titulo;
     if (!elegida && !cargado && vivo.twitch !== true && vivo.kick === true && plataforma !== "kick") { elegir("kick"); }
     vistaPrevia();
@@ -155,11 +130,11 @@
         vivo[p] = typeof info[p].live === "boolean" ? info[p].live : null;
       });
       directos = (info.twitch && info.twitch.videos) || [];
-      llenar("ultimos", 6, "fila");
+      llenar("ultimos", 3, "video");
       llenar("grabados", 8, "video");
       ponerEstado();
     }).catch(function () {
-      if (!directos.length) { llenar("ultimos", 6, "fila"); llenar("grabados", 8, "video"); }
+      if (!directos.length) { llenar("ultimos", 3, "video"); llenar("grabados", 8, "video"); }
     });
   }
   consultar();
@@ -378,15 +353,23 @@
     b.addEventListener("click", function () { $('[data-dia="' + b.getAttribute("data-ir") + '"]').scrollIntoView({ behavior: "smooth", block: "center" }); });
   });
 
-  /* ---------- copiar el mail ---------- */
-  $$("[data-copiar]").forEach(function (b) {
-    var texto = b.textContent, vuelve = 0;
-    b.addEventListener("click", function () {
-      var avisar = function (t) { b.textContent = t; clearTimeout(vuelve); vuelve = setTimeout(function () { b.textContent = texto; }, 2000); };
-      if (!navigator.clipboard) { avisar(b.getAttribute("data-copiar")); return; }
-      navigator.clipboard.writeText(b.getAttribute("data-copiar")).then(function () { avisar("Copiado ✓"); }, function () { avisar(b.getAttribute("data-copiar")); });
-    });
+  /* ---------- copiar (comandos y mail), también en lo que se arma después ---------- */
+  doc.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-copiar]");
+    if (!b) { return; }
+    var donde = b.querySelector("span") || b;
+    if (b.dataset.texto === undefined) { b.dataset.texto = donde.textContent; }
+    var avisar = function (x) { donde.textContent = x; clearTimeout(b._vuelve); b._vuelve = setTimeout(function () { donde.textContent = b.dataset.texto; }, 2000); };
+    if (!navigator.clipboard) { avisar(b.getAttribute("data-copiar")); return; }
+    navigator.clipboard.writeText(b.getAttribute("data-copiar")).then(function () { avisar("Copiado ✓"); }, function () { avisar(b.getAttribute("data-copiar")); });
   });
+
+  /* hoy en la rutina, en la tarjeta de Stream */
+  var tarjetaHoy = $("[data-hoy]");
+  if (tarjetaHoy) {
+    var RUTINA = { Monday: "Lunes: pecho y hombro", Tuesday: "Martes: espalda y bíceps", Wednesday: "Miércoles: piernas", Thursday: "Jueves: brazos", Friday: "Viernes: hombros", Saturday: "Sábado: libre", Sunday: "Domingo: descanso" };
+    tarjetaHoy.textContent = "Hoy, " + RUTINA[new Intl.DateTimeFormat("en-US", { weekday: "long", timeZone: "America/Argentina/Buenos_Aires" }).format(new Date())].toLowerCase();
+  }
 
   /* si se llegó con #sección, se vuelve a acomodar cuando terminó de cargar */
   if (location.hash && partes.length) {
