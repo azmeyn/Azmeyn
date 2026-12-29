@@ -12,10 +12,12 @@
 
 import { handleAvisos } from "./avisos.js";
 import { rutaRankings } from "./rankings.js";
-import { rutaPresente, rutaPresentes } from "./presentes.js";
+import { rutaPresente, rutaPresentes, noParticipa } from "./presentes.js";
 import { ticketsAuto, ticketsAutoRuta } from "./tickets-auto.js";
 import { armarTablaTickets, tablaTickets, misTickets } from "./tickets-tabla.js";
 import { pickem, pickemLista } from "./pickem.js";
+import { rutaAnoto, rutaTorneoMod, rutaTorneo } from "./torneo.js";
+export { Torneo } from "./torneo.js";
 import { pickemVuelta, pickemTabla, pickemDatos, pickemPrueba, pickemEstado, pickemCuenta } from "./pickem-resolver.js";
 
 let twitchTokenCache = null; // { value, exp }
@@ -457,6 +459,7 @@ export default {
     if (url.pathname === "/api/subs" && request.method === "GET") { return subsTotal(request, env, ctx); }
     if (url.pathname === "/api/rankings" && request.method === "GET") { return rutaRankings(request, env, ctx); }
     if (url.pathname === "/api/presentes" && request.method === "GET") { return rutaPresentes(request, env, ctx, { diaDeJuego: diaDeJuego }); }
+    if (url.pathname === "/api/torneo" && request.method === "GET") { return rutaTorneo(request, env, ctx); }
     // Avisos de videos nuevos (ver avisos.js)
     if (url.pathname === "/api/avisar") {
       const r = await handleAvisos(request, env, url);
@@ -465,6 +468,10 @@ export default {
     if (request.method === "GET") {
       try {
         if (url.pathname === "/api/presente") { return await rutaPresente(url, env, { plain: plain, same: same, cleanUser: cleanUser, twitchLive: twitchLive, diaDeJuego: diaDeJuego, kvPut: kvPut }); }
+        if (url.pathname === "/api/anoto" || url.pathname === "/api/torneo-mod") {
+          const ay = { plain: plain, same: same, cleanUser: cleanUser, noParticipa: noParticipa };
+          return await (url.pathname === "/api/anoto" ? rutaAnoto(url, env, ay) : rutaTorneoMod(url, env, ay));
+        }
         if (url.pathname === "/api/anotar") { return await anotar(url, env); }
         if (url.pathname === "/api/ticket-add") { return await ticketAdd(url, env); }
         if (url.pathname === "/api/tickets") { return await ticketsList(url, env); }

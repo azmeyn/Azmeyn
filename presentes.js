@@ -16,6 +16,8 @@ const NO_PARTICIPAN = new Set([
   "kickbot", "wizebot", "streamlabs", "kofistreambot", "sery_bot", "soundalerts", "glitchstudios"
 ]);
 
+export function noParticipa(user) { return NO_PARTICIPAN.has(user); }
+
 export async function rutaPresente(url, env, ay) {
   if (!env.CHECKINS || !env.PRESENTE_KEY) { return ay.plain("!presente todavía no está configurado"); }
   const kick = url.searchParams.get("p") === "kick";

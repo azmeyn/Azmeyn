@@ -13,6 +13,9 @@
   // No borra las variables cargadas en el panel de Cloudflare al desplegar
   "keep_vars": true,
 "kv_namespaces": [{ "binding": "CHECKINS", "id": "f2675dba0fb3436f9eec3f18aecdd38c" }],
+  // Torneo 1v1 (torneo.js): guarda anotados y llaves. La migración no se borra nunca, aunque se saque la web.
+  "durable_objects": { "bindings": [{ "name": "TORNEO", "class_name": "Torneo" }] },
+  "migrations": [{ "tag": "torneo-v1", "new_sqlite_classes": ["Torneo"] }],
   // Tickets automáticos (tickets-auto.js): corre cada 2 minutos (antes 5; Maxi, 12/12)
   "triggers": { "crons": ["*/2 * * * *"] },
   // Enlace interno con el Worker del Panel stream para leer las predicciones de Twitch

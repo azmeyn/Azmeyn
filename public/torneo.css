@@ -1,0 +1,22 @@
+/* Torneo 1v1 */
+.t-campeon { text-align: center; padding: 28px 16px; border-color: var(--acento); background: linear-gradient(135deg,rgba(255,61,129,.2),rgba(138,92,255,.14)); }
+.t-campeon small { display: block; color: var(--apagado); font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+.t-campeon b { display: block; margin-top: 6px; font: 700 clamp(34px,8vw,56px)/1 "Barlow C", sans-serif; text-transform: uppercase; overflow-wrap: anywhere; }
+.t-anotarse { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; padding: 22px; background: linear-gradient(135deg,rgba(138,92,255,.22),rgba(255,255,255,.03) 60%); }
+.t-anotarse > div { flex: 1 1 320px; }
+.m .parte h2, .m .vista[data-r="torneo"] h2 { margin: 26px 0 10px; }
+.m .vista[data-r="torneo"] .t-anotarse h2 { margin: 0 0 6px; }
+.t-anotarse code { font-size: 1.05em; padding: 2px 8px; border-radius: 6px; background: rgba(255,255,255,.1); color: var(--texto); font-weight: 800; }
+.t-gente { list-style: none; padding: 0; margin: 0 0 16px; display: flex; flex-wrap: wrap; gap: 8px; }
+.t-gente li { padding: 7px 14px; border: 1px solid var(--linea); border-radius: 999px; background: var(--panel); font-weight: 600; font-size: 14px; }
+.llaves { display: flex; gap: 14px; overflow-x: auto; padding-bottom: 8px; }
+.ronda { flex: 1 1 0; min-width: 142px; display: flex; flex-direction: column; justify-content: space-around; gap: 12px; }
+.ronda h3 { margin: 0; font: 700 11px/1.2 "Inter", sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #c4b2ff; }
+.cruce { border: 1px solid var(--linea); border-radius: 10px; background: var(--panel); overflow: hidden; }
+.cruce p { margin: 0; padding: 9px 12px; font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cruce p + p { border-top: 1px solid var(--linea); }
+.cruce p.gano { background: rgba(255,61,129,.18); color: var(--texto); font-weight: 800; }
+.cruce p.perdio { color: var(--apagado); text-decoration: line-through; }
+.cruce p.libre { color: var(--apagado); font-weight: 400; font-style: italic; font-size: 12px; padding-block: 5px; }
+.cifra strong { display: block; margin: 6px 0 2px; font: 800 30px/1.1 "Montserrat", sans-serif; color: var(--acento); font-variant-numeric: tabular-nums; }
+@media (max-width: 700px) { .llaves { flex-direction: column; overflow: visible; } .ronda { flex: none; } .t-anotarse .btn { width: 100%; justify-content: center; } }
