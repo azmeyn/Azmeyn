@@ -10,6 +10,7 @@ const AR = 3 * 3600000;                 // Argentina = UTC-3, sin horario de ver
 const MINIMO = 4;
 const MAXIMO = 256;                     // tope técnico contra abusos, no es un cupo
 const UN_DIA = 86400000;
+const CIERRA_ANTES = 20 * 60000;           // la inscripción cierra 20 minutos antes de empezar (Maxi, 30/12)
 
 // Torneos con fecha propia. Después de estos, hay uno el día 15 de cada mes.
 const FIJOS = [
@@ -20,8 +21,8 @@ const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "
 
 function armarTorneo(fecha, nombre, premio, id) {
   const [a, m, d] = fecha.split("-").map(Number);
-  const cierra = Date.UTC(a, m - 1, d, 18, 30) + AR;
   const empieza = Date.UTC(a, m - 1, d, 21, 0) + AR;
+  const cierra = empieza - CIERRA_ANTES;
   return { id: id || fecha, fecha: fecha, nombre: nombre, premio: premio || null, cierra: cierra, empieza: empieza };
 }
 
@@ -172,7 +173,7 @@ async function atender(guardado, pedido, ahora) {
 
   if (accion === "sortear") {
     if (hayResultados(d)) { return { texto: "Ya hay partidas jugadas, no se vuelve a sortear" }; }
-    if (ahora < t.cierra && pedido.extra !== "ya") { return { texto: "Las llaves salen solas a las 18:30 del día del torneo. Para sortear ahora y cerrar la inscripción: !torneo sortear ya" }; }
+    if (ahora < t.cierra && pedido.extra !== "ya") { return { texto: "Las llaves salen solas a las 20:40 del día del torneo. Para sortear ahora y cerrar la inscripción: !torneo sortear ya" }; }
     if (d.gente.length < MINIMO) { return { texto: "Hacen falta al menos " + MINIMO + " anotados" }; }
     await sortear(d);
     await guardar();

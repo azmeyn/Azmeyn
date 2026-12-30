@@ -10,6 +10,7 @@
     return e;
   }
   var enArg = function (ms) { var d = new Date(ms - 3 * 3600000); return d.getUTCDate() + "/" + (d.getUTCMonth() + 1); };
+  var horaArg = function (ms) { var d = new Date(ms - 3 * 3600000); return d.getUTCHours() + ":" + ("0" + d.getUTCMinutes()).slice(-2); };
   var NOMBRES = ["Final", "Semifinal", "Cuartos", "Octavos", "16avos", "32avos"];
   var TEXTOS = { abierto: "inscripción abierta", cerrado: "inscripción cerrada", llaves: "llaves sorteadas", terminado: "torneo terminado" };
 
@@ -38,7 +39,7 @@
     $("t-premio").textContent = d.premio || "A confirmar";
     $("t-premio-nota").textContent = d.premio ? "" : "se anuncia antes del torneo";
     $("t-fecha").textContent = enArg(d.empieza);
-    $("t-cierre").textContent = enArg(d.cierra) + " a las 18:30";
+    $("t-cierre").textContent = enArg(d.cierra) + " a las " + horaArg(d.cierra);
     $("t-cuantos").textContent = gente.length;
     $("t-estado").textContent = TEXTOS[d.estado] || "";
     $("t-anotarse").hidden = d.estado !== "abierto";
@@ -72,7 +73,7 @@
   }
 
   function cargar() {
-    fetch("/api/torneo").then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); })
+    fetch("/api/torneo", { cache: "no-store" }).then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); })
       .then(pintar)
       .catch(function () {
         $("t-estado").textContent = "no se pudo cargar";
