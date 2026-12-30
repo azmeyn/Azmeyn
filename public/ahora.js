@@ -156,15 +156,54 @@
     proximos();
   }
 
+  /* campeones del 1v1: el último en grande, con su foto de Twitch, y los anteriores abajo */
+  function losCampeones() {
+    if (!torneo) { return []; }
+    if (Array.isArray(torneo.campeones)) { return torneo.campeones; }
+    return (torneo.campeon ? [{ fecha: torneo.fecha, campeon: torneo.campeon }] : []).concat(torneo.anteriores || []);
+  }
+  function foto(c) {
+    var s = crear("span", "camp-foto"), inicial = c.campeon.replace(/^_+/, "").charAt(0) || "?";
+    s.setAttribute("aria-hidden", "true");
+    if (!c.foto) { s.textContent = inicial; return s; }
+    var i = crear("img");
+    i.alt = ""; i.width = i.height = 176; i.decoding = "async";
+    i.onerror = function () { s.textContent = inicial; };
+    i.src = c.foto; s.appendChild(i);
+    return s;
+  }
+  var bajado = false;
   function campeones() {
-    var caja = $("#campeones-torneo");
-    if (!caja || !torneo) { return; }
-    var lista = (torneo.anteriores || []).slice();
-    if (torneo.campeon) { lista.unshift({ fecha: torneo.fecha, campeon: torneo.campeon }); }
-    var ul = $("ul", caja);
-    ul.textContent = "";
-    lista.forEach(function (c) { var p = c.fecha.split("-"); ul.appendChild(crear("li", "", "🏆 " + c.campeon + " · " + Number(p[2]) + "/" + Number(p[1]))); });
-    caja.hidden = !lista.length;
+    var lista = losCampeones(), firma = JSON.stringify(lista), anio = String(enAr(Date.now()).getUTCFullYear());
+    var dia = function (c) { var p = c.fecha.split("-"); return Number(p[2]) + "/" + Number(p[1]) + (p[0] === anio ? "" : "/" + p[0].slice(2)); };
+    $$("[data-campeones]").forEach(function (caja) {
+      caja.parentNode.hidden = !lista.length;
+      if (caja.dataset.firma === firma) { return; }
+      caja.dataset.firma = firma; caja.className = "camp"; caja.textContent = "";
+      if (!lista.length) { return; }
+      var c = lista[0], hoy = crear("div", "camp-hoy"), datos = crear("div"), nick = crear("p", "camp-nick", c.campeon), d = crear("p", "camp-datos");
+      if (c.foto) { var f = crear("img", "camp-fondo"); f.alt = ""; f.onerror = function () { f.remove(); }; f.src = c.foto; hoy.appendChild(f); }
+      nick.style.setProperty("--t", Math.max(40, Math.min(76, Math.round(1050 / c.campeon.length))) + "px");
+      nick.style.setProperty("--c", Math.max(22, Math.min(56, Math.round(600 / c.campeon.length))) + "px");
+      var veces = lista.filter(function (x) { return x.campeon === c.campeon; }).length;
+      if (veces > 1) { d.appendChild(crear("span", "camp-tit", veces + " títulos")); }
+      d.appendChild(crear("span", "", dia(c)));
+      if (c.finalista) { d.appendChild(crear("span", "", "Final contra " + c.finalista)); }
+      if (c.jugadores) { d.appendChild(crear("span", "", c.jugadores + " jugadores")); }
+      datos.appendChild(crear("p", "camp-rot", "Último campeón")); datos.appendChild(nick); datos.appendChild(d);
+      hoy.appendChild(foto(c)); hoy.appendChild(datos); caja.appendChild(hoy);
+      if (lista.length < 2) { return; }
+      var ul = crear("ul", "camp-antes");
+      lista.slice(1).forEach(function (x) {
+        var li = crear("li"), t = crear("div");
+        t.appendChild(crear("b", "", x.campeon)); t.appendChild(crear("small", "", dia(x) + (x.finalista ? " · le ganó a " + x.finalista : "")));
+        li.appendChild(foto(x)); li.appendChild(t); ul.appendChild(li);
+      });
+      caja.appendChild(ul);
+    });
+    /* el enlace a #campeones llega antes que los datos: se baja recién cuando está pintado */
+    var destino = !bajado && lista.length && location.hash === "#campeones" && doc.getElementById("campeones");
+    if (destino) { bajado = true; setTimeout(function () { destino.scrollIntoView(); }, 60); }
   }
 
   function proximos() {
@@ -186,10 +225,10 @@
   function logros() {
     var caja = $("#ultimo .logros");
     if (!caja) { return; }
-    var campeon = torneo && (torneo.campeon || (torneo.anteriores && torneo.anteriores[0] && torneo.anteriores[0].campeon));
+    var campeon = losCampeones()[0];
     var lista = [
       sorteo && ["regalo", "Último sorteo · " + sorteo.fecha, sorteo.quien, sorteo.premio, "/eventos#sorteos"],
-      campeon && ["copa", "Campeón 1v1", campeon, "Torneo del canal", "/torneo"],
+      campeon && [foto(campeon), "Campeón 1v1", campeon.campeon, "Torneo del canal", "/torneo#campeones"],
       lider && ["tilde", "Más presente del mes", lider.usuario, lider.presentes + (lider.presentes === 1 ? " presente" : " presentes"), "/comunidad"]
     ].filter(Boolean);
     caja.textContent = "";
@@ -197,7 +236,7 @@
     lista.forEach(function (x) {
       var a = crear("a", "tarjeta logro"), d = crear("div");
       a.href = x[4];
-      a.appendChild(icono(x[0]));
+      a.appendChild(typeof x[0] === "string" ? icono(x[0]) : x[0]);
       d.appendChild(crear("small", "", x[1])); d.appendChild(crear("b", "", x[2])); d.appendChild(crear("span", "", x[3]));
       a.appendChild(d); caja.appendChild(a);
     });

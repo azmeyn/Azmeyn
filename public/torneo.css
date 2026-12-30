@@ -1,7 +1,4 @@
 /* Torneo 1v1 */
-.t-campeon { text-align: center; padding: 28px 16px; border-color: var(--acento); background: linear-gradient(135deg,rgba(255,61,129,.2),rgba(138,92,255,.14)); }
-.t-campeon small { display: block; color: var(--apagado); font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
-.t-campeon b { display: block; margin-top: 6px; font: 700 clamp(34px,8vw,56px)/1 "Barlow C", sans-serif; text-transform: uppercase; overflow-wrap: anywhere; }
 .t-anotarse { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; padding: 22px; background: linear-gradient(135deg,rgba(138,92,255,.22),rgba(255,255,255,.03) 60%); }
 .t-anotarse > div { flex: 1 1 320px; }
 .m .parte h2, .m .vista[data-r="torneo"] h2 { margin: 26px 0 10px; }
@@ -26,3 +23,5 @@
 .cruce p.puesto::after { content: attr(data-puesto); color: #ffb27a; font-weight: 800; }
 .cruce p.puesto.perdio { color: var(--texto); }
 .cruce p.puesto.perdio::after { color: var(--apagado); }
+.m .vista[data-r="torneo"] .cifra-caja { align-items: stretch; }
+.m .vista[data-r="torneo"] .cifra-caja > .cifra { height: 100%; box-sizing: border-box; margin: 0; }

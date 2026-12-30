@@ -161,13 +161,30 @@ async function anotarCampeon(guardado, t, campeon, d) {
   await guardado.put("campeones", lista.slice(0, 24));
 }
 
+// Lo que se muestra de cada campeón: a quién le ganó la final, cuántos jugaron y si se anotó desde Twitch (para su foto).
+const detalle = function (d) {
+  if (!d || !campeonDe(d)) { return {}; }
+  const f = d.rondas[d.rondas.length - 1][0];
+  const quien = d.gente.find(function (g) { return g.u === f.g; });
+  return {
+    finalista: f.a === f.g ? f.b : f.a, twitch: !!quien && quien.p === "twitch",
+    jugadores: d.rondas[0].reduce(function (n, p) { return n + (p.a ? 1 : 0) + (p.b ? 1 : 0); }, 0)
+  };
+};
+// Todos los campeones, el último primero. Los detalles salen de lo guardado de cada torneo.
+async function listaCampeones(guardado) {
+  const lista = (await guardado.get("campeones")) || [];
+  return Promise.all(lista.map(async function (c) { return Object.assign({}, c, detalle(await guardado.get("t:" + c.id))); }));
+}
+
 /* ---------- el que guarda y decide ---------- */
 
 async function atender(guardado, pedido, ahora) {
   const t = torneoVigente(ahora);
   const anteriores = pedido.op === "estado" ? ((await guardado.get("campeones")) || []).filter(function (c) { return !t || c.id !== t.id; }) : [];
+  const campeones = pedido.op === "estado" ? await listaCampeones(guardado) : [];
   if (!t) {
-    if (pedido.op === "estado") { return { estado: "sin-torneo", anteriores: anteriores }; }
+    if (pedido.op === "estado") { return { estado: "sin-torneo", anteriores: anteriores, campeones: campeones }; }
     return { texto: pedido.op === "anoto" ? "@" + pedido.user + " ahora no hay torneo abierto" : "Ahora no hay torneo" };
   }
   const clave = "t:" + t.id;
@@ -179,7 +196,7 @@ async function atender(guardado, pedido, ahora) {
     const estado = d.rondas ? (campeonDe(d) ? "terminado" : "llaves") : (ahora < t.cierra ? "abierto" : "cerrado");
     return {
       estado: estado, nombre: t.nombre, fecha: t.fecha, premio: t.premio, cierra: t.cierra, empieza: t.empieza, minimo: MINIMO,
-      anotados: nombres(d), afuera: d.rondas ? d.afuera || null : null, rondas: d.rondas, tercero: terceroDe(d), campeon: campeonDe(d), anteriores: anteriores
+      anotados: nombres(d), afuera: d.rondas ? d.afuera || null : null, rondas: d.rondas, tercero: terceroDe(d), campeon: campeonDe(d), anteriores: anteriores, campeones: campeones
     };
   }
 
@@ -305,13 +322,21 @@ export async function rutaTorneoMod(url, env, ay) {
   catch (e) { console.log("torneo: " + (e && e.message)); return ay.plain("No pude guardar, probá de nuevo"); }
 }
 
-export async function rutaTorneo(request, env, ctx) {
+// La foto solo va si se anotó desde Twitch: con un nombre de Kick podría ser la de otra persona. Sin foto, sale la inicial.
+export async function ponerFotos(campeones, fotos) {
+  const de = campeones.filter(function (c) { return c.twitch; }).map(function (c) { return c.campeon; });
+  let caras = {};
+  if (de.length && fotos) { try { caras = await fotos(Array.from(new Set(de))); } catch (e) { console.log("fotos: " + (e && e.message)); } }
+  campeones.forEach(function (c) { c.foto = (c.twitch && caras[c.campeon]) || null; delete c.twitch; });
+}
+
+export async function rutaTorneo(request, env, ctx, fotos) {
   // copia de 20 segundos en la caché: muchas visitas juntas no pegan todas en el mismo lugar
   const cache = typeof caches !== "undefined" && caches.default;
-  const llave = new Request(new URL("/api/torneo?v=1", request.url).toString());
+  const llave = new Request(new URL("/api/torneo?v=2", request.url).toString());
   if (cache) { const guardada = await cache.match(llave); if (guardada) { return guardada; } }
   let datos = null;
-  try { datos = await pedir(env, { op: "estado" }); }
+  try { datos = await pedir(env, { op: "estado" }); await ponerFotos(datos.campeones, fotos); }
   catch (e) { console.log("torneo: " + (e && e.message)); }
   const res = new Response(JSON.stringify(datos || { error: true }), {
     status: datos ? 200 : 503,

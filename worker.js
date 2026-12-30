@@ -42,6 +42,28 @@ async function twitchToken(env) {
   return twitchTokenCache.value;
 }
 
+// Fotos de perfil de Twitch por usuario, con memoria de 6 horas. Si Twitch no contesta en 4 segundos, va sin foto.
+const fotosCache = new Map();
+async function fotosTwitch(env, logins) {
+  const faltan = logins.filter(function (l) { const f = fotosCache.get(l); return !f || f.exp < Date.now(); }).slice(0, 100);
+  if (faltan.length && env.TWITCH_CLIENT_ID && env.TWITCH_CLIENT_SECRET) {
+    const token = await twitchToken(env);
+    const q = faltan.map(function (l) { return "login=" + encodeURIComponent(l); }).join("&");
+    const r = await fetch("https://api.twitch.tv/helix/users?" + q, {
+      headers: { "Client-Id": env.TWITCH_CLIENT_ID, Authorization: "Bearer " + token }, signal: AbortSignal.timeout(4000)
+    });
+    const gente = (await getJson(r, "Twitch fotos")).data || [];
+    faltan.forEach(function (l) {
+      const u = gente.find(function (x) { return x.login === l; });
+      const url = u && String(u.profile_image_url || "");
+      fotosCache.set(l, { url: url && url.startsWith("https://static-cdn.jtvnw.net/") ? url : null, exp: Date.now() + 6 * 3600000 });
+    });
+  }
+  const sale = {};
+  logins.forEach(function (l) { const f = fotosCache.get(l); if (f && f.url) { sale[l] = f.url; } });
+  return sale;
+}
+
 async function twitchData(env) {
   if (!env.TWITCH_CLIENT_ID || !env.TWITCH_CLIENT_SECRET) { return null; }
   const login = (env.TWITCH_LOGIN || "azmeyn").toLowerCase();
@@ -460,7 +482,7 @@ export default {
     if (url.pathname === "/api/subs" && request.method === "GET") { return subsTotal(request, env, ctx); }
     if (url.pathname === "/api/rankings" && request.method === "GET") { return rutaRankings(request, env, ctx); }
     if (url.pathname === "/api/presentes" && request.method === "GET") { return rutaPresentes(request, env, ctx, { diaDeJuego: diaDeJuego }); }
-    if (url.pathname === "/api/torneo" && request.method === "GET") { return rutaTorneo(request, env, ctx); }
+    if (url.pathname === "/api/torneo" && request.method === "GET") { return rutaTorneo(request, env, ctx, function (l) { return fotosTwitch(env, l); }); }
     if (url.pathname === "/api/videos" && request.method === "GET") { return rutaVideos(request, env, ctx); }
     // Avisos de videos nuevos (ver avisos.js)
     if (url.pathname === "/api/avisar") {

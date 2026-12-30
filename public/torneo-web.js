@@ -21,18 +21,7 @@
     return e;
   }
 
-  function anteriores(lista) {
-    var ul = $("t-anteriores");
-    $("t-anteriores-caja").hidden = !lista.length;
-    ul.textContent = "";
-    lista.forEach(function (c) { 
-      var puestos = [["2.º", c.segundo], ["3.º", c.tercero], ["4.º", c.cuarto]].filter(function (p) { return p[1]; }).map(function (p) { return " · " + p[0] + " " + p[1]; }).join("");
-      ul.appendChild(crear("li", "", "🏆 " + c.campeon + " · " + enArg(Date.parse(c.fecha + "T12:00:00-03:00")) + puestos));
-    });
-  }
-
   function pintar(d) {
-    anteriores(d.anteriores || []);
     if (d.estado === "sin-torneo") {
       $("t-fecha").textContent = "Pronto"; $("t-cuantos").textContent = "0"; $("t-estado").textContent = "todavía no hay fecha";
       $("t-vacio").textContent = "Todavía no hay un torneo abierto."; return;
@@ -46,9 +35,11 @@
     $("t-cuantos").textContent = gente.length;
     $("t-estado").textContent = TEXTOS[d.estado] || "";
     $("t-anotarse").hidden = d.estado !== "abierto";
-    var campeon = $("t-campeon");
-    campeon.hidden = !d.campeon;
-    if (d.campeon) { campeon.querySelector("b").textContent = d.campeon; }
+    /* recién terminado, los campeones van arriba de las llaves; con otro torneo en marcha, abajo de los anotados */
+    var campeones = $("campeones"), llavesCaja = $("t-llaves-caja"), arriba = d.estado === "terminado";
+    if (arriba !== !!(campeones.compareDocumentPosition(llavesCaja) & 4)) {
+      if (arriba) { llavesCaja.before(campeones); } else { $("t-vacio").after(campeones); }
+    }
 
     var lista = $("t-gente");
     lista.textContent = "";
