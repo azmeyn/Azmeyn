@@ -10,6 +10,7 @@ const AR = 3 * 3600000;                 // Argentina = UTC-3, sin horario de ver
 const MINIMO = 4;
 const MAXIMO = 256;                     // tope técnico contra abusos, no es un cupo
 const UN_DIA = 86400000;
+const SORTEO_A_MANO = ["2026-12-30"];     // en estos la inscripción cierra a su hora, pero las llaves salen recién con !torneo sortear (Maxi, 30/12)
 const CIERRA_ANTES = 20 * 60000;           // la inscripción cierra 20 minutos antes de empezar (Maxi, 30/12)
 
 // Torneos con fecha propia. Después de estos, hay uno el día 15 de cada mes.
@@ -157,7 +158,7 @@ async function atender(guardado, pedido, ahora) {
   const clave = "t:" + t.id;
   const d = (await guardado.get(clave)) || { gente: [], rondas: null, fuera: [] };
   const guardar = function () { return guardado.put(clave, d); };
-  if (!d.rondas && ahora >= t.cierra && d.gente.length >= MINIMO) { await sortear(d); await guardar(); }
+  if (!d.rondas && ahora >= t.cierra && d.gente.length >= MINIMO && !SORTEO_A_MANO.includes(t.id)) { await sortear(d); await guardar(); }
 
   if (pedido.op === "estado") {
     const estado = d.rondas ? (campeonDe(d) ? "terminado" : "llaves") : (ahora < t.cierra ? "abierto" : "cerrado");
