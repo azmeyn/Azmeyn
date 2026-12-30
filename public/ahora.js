@@ -159,15 +159,16 @@
   /* campeones del 1v1: el último en grande, con su foto de Twitch, y los anteriores abajo */
   function losCampeones() {
     if (!torneo) { return []; }
-    if (Array.isArray(torneo.campeones)) { return torneo.campeones; }
-    return (torneo.campeon ? [{ fecha: torneo.fecha, campeon: torneo.campeon }] : []).concat(torneo.anteriores || []);
+    var lista = Array.isArray(torneo.campeones) ? torneo.campeones : (torneo.campeon ? [{ fecha: torneo.fecha, campeon: torneo.campeon }] : []).concat(torneo.anteriores || []);
+    return lista.filter(function (c) { return c && typeof c.campeon === "string" && c.campeon && /^\d{4}-\d\d-\d\d$/.test(c.fecha); });
   }
-  function foto(c) {
+  function foto(c, chica) {
     var s = crear("span", "camp-foto"), inicial = c.campeon.replace(/^_+/, "").charAt(0) || "?";
     s.setAttribute("aria-hidden", "true");
     if (!c.foto) { s.textContent = inicial; return s; }
     var i = crear("img");
     i.alt = ""; i.width = i.height = 176; i.decoding = "async";
+    if (chica) { i.loading = "lazy"; }
     i.onerror = function () { s.textContent = inicial; };
     i.src = c.foto; s.appendChild(i);
     return s;
@@ -181,10 +182,9 @@
       if (caja.dataset.firma === firma) { return; }
       caja.dataset.firma = firma; caja.className = "camp"; caja.textContent = "";
       if (!lista.length) { return; }
-      var c = lista[0], hoy = crear("div", "camp-hoy"), datos = crear("div"), nick = crear("p", "camp-nick", c.campeon), d = crear("p", "camp-datos");
+      var c = lista[0], hoy = crear("div", "camp-hoy"), datos = crear("div", "camp-lado"), nick = crear("p", "camp-nick", c.campeon), d = crear("p", "camp-datos");
       if (c.foto) { var f = crear("img", "camp-fondo"); f.alt = ""; f.onerror = function () { f.remove(); }; f.src = c.foto; hoy.appendChild(f); }
-      nick.style.setProperty("--t", Math.max(40, Math.min(76, Math.round(1050 / c.campeon.length))) + "px");
-      nick.style.setProperty("--c", Math.max(22, Math.min(56, Math.round(600 / c.campeon.length))) + "px");
+      nick.style.setProperty("--n", c.campeon.length);
       var veces = lista.filter(function (x) { return x.campeon === c.campeon; }).length;
       if (veces > 1) { d.appendChild(crear("span", "camp-tit", veces + " títulos")); }
       d.appendChild(crear("span", "", dia(c)));
@@ -197,13 +197,21 @@
       lista.slice(1).forEach(function (x) {
         var li = crear("li"), t = crear("div");
         t.appendChild(crear("b", "", x.campeon)); t.appendChild(crear("small", "", dia(x) + (x.finalista ? " · le ganó a " + x.finalista : "")));
-        li.appendChild(foto(x)); li.appendChild(t); ul.appendChild(li);
+        li.appendChild(foto(x, true)); li.appendChild(t); ul.appendChild(li);
       });
       caja.appendChild(ul);
     });
     /* el enlace a #campeones llega antes que los datos: se baja recién cuando está pintado */
     var destino = !bajado && lista.length && location.hash === "#campeones" && doc.getElementById("campeones");
-    if (destino) { bajado = true; setTimeout(function () { destino.scrollIntoView(); }, 60); }
+    if (destino) {
+      bajado = true;
+      setTimeout(function () {
+        destino.scrollIntoView();
+        /* las llaves y los anotados se pintan aparte: si movieron la página y nadie la tocó, se acomoda */
+        var quedo = window.scrollY;
+        setTimeout(function () { if (Math.abs(window.scrollY - quedo) < 3) { destino.scrollIntoView(); } }, 1200);
+      }, 60);
+    }
   }
 
   function proximos() {

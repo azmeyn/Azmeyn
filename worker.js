@@ -42,22 +42,29 @@ async function twitchToken(env) {
   return twitchTokenCache.value;
 }
 
-// Fotos de perfil de Twitch por usuario, con memoria de 6 horas. Si Twitch no contesta en 4 segundos, va sin foto.
+// Fotos de perfil de Twitch por usuario, con memoria de 6 horas. Nunca frena los datos del torneo: espera 2,5 segundos
+// como mucho y, si Twitch falla, no vuelve a probar por 2 minutos (mientras tanto sale la inicial).
 const fotosCache = new Map();
+let fotosPausa = 0;
+async function buscarFotos(env, faltan) {
+  const token = await twitchToken(env);
+  const q = faltan.map(function (l) { return "login=" + l; }).join("&");
+  const r = await fetch("https://api.twitch.tv/helix/users?" + q, { headers: { "Client-Id": env.TWITCH_CLIENT_ID, Authorization: "Bearer " + token } });
+  const gente = (await getJson(r, "Twitch fotos")).data || [];
+  faltan.forEach(function (l) {
+    const u = gente.find(function (x) { return x.login === l; });
+    const url = String((u && u.profile_image_url) || "");
+    fotosCache.set(l, { url: url.startsWith("https://static-cdn.jtvnw.net/") ? url : null, exp: Date.now() + 6 * 3600000 });
+  });
+}
 async function fotosTwitch(env, logins) {
-  const faltan = logins.filter(function (l) { const f = fotosCache.get(l); return !f || f.exp < Date.now(); }).slice(0, 100);
-  if (faltan.length && env.TWITCH_CLIENT_ID && env.TWITCH_CLIENT_SECRET) {
-    const token = await twitchToken(env);
-    const q = faltan.map(function (l) { return "login=" + encodeURIComponent(l); }).join("&");
-    const r = await fetch("https://api.twitch.tv/helix/users?" + q, {
-      headers: { "Client-Id": env.TWITCH_CLIENT_ID, Authorization: "Bearer " + token }, signal: AbortSignal.timeout(4000)
-    });
-    const gente = (await getJson(r, "Twitch fotos")).data || [];
-    faltan.forEach(function (l) {
-      const u = gente.find(function (x) { return x.login === l; });
-      const url = u && String(u.profile_image_url || "");
-      fotosCache.set(l, { url: url && url.startsWith("https://static-cdn.jtvnw.net/") ? url : null, exp: Date.now() + 6 * 3600000 });
-    });
+  const faltan = logins.filter(function (l) { const f = fotosCache.get(l); return /^[a-z0-9_]{1,25}$/.test(l) && (!f || f.exp < Date.now()); });
+  if (faltan.length && Date.now() > fotosPausa && env.TWITCH_CLIENT_ID && env.TWITCH_CLIENT_SECRET) {
+    let reloj;
+    const tope = new Promise(function (_, no) { reloj = setTimeout(function () { no(new Error("Twitch tarda")); }, 2500); });
+    try { await Promise.race([buscarFotos(env, faltan), tope]); }
+    catch (e) { fotosPausa = Date.now() + 120000; console.log("fotos: " + (e && e.message)); }
+    finally { clearTimeout(reloj); }
   }
   const sale = {};
   logins.forEach(function (l) { const f = fotosCache.get(l); if (f && f.url) { sale[l] = f.url; } });
