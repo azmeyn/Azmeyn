@@ -49,7 +49,7 @@
 
     var lista = $("t-gente");
     lista.textContent = "";
-    gente.forEach(function (n) { lista.appendChild(crear("li", "", n)); });
+    gente.forEach(function (n) { lista.appendChild(crear("li", "", n === d.afuera ? n + " · afuera por sorteo" : n)); });
     var vacio = $("t-vacio");
     vacio.hidden = gente.length > 0 && !(d.estado === "cerrado" && gente.length < d.minimo);
     vacio.textContent = d.estado === "cerrado" && gente.length < d.minimo
@@ -59,6 +59,8 @@
     var caja = $("t-llaves-caja"), llaves = $("t-llaves");
     caja.hidden = !d.rondas;
     llaves.textContent = "";
+    $("t-afuera").hidden = !d.afuera;
+    $("t-afuera").textContent = d.afuera ? "Eran impares: " + d.afuera + " quedó afuera por sorteo." : "";
     (d.rondas || []).forEach(function (ronda, r) {
       var col = crear("div", "ronda");
       col.appendChild(crear("h3", "", NOMBRES[d.rondas.length - 1 - r] || "Ronda " + (r + 1)));

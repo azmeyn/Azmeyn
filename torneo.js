@@ -123,9 +123,19 @@ const campeonDe = function (d) { return d.rondas ? d.rondas[d.rondas.length - 1]
 const enMinuscula = function (t) { return t.nombre.replace("Torneo", "torneo"); };
 const fechaCorta = function (t) { const p = t.fecha.split("-"); return Number(p[2]) + "/" + Number(p[1]); };
 
+// Si los anotados son impares, uno queda afuera por sorteo (Maxi, 30/12): el último de la lista ya mezclada.
 async function sortear(d) {
-  d.rondas = d.gente.length < MINIMO ? null : armarRondas(await mezclar(nombres(d), crypto.randomUUID()));
+  d.afuera = null;
+  if (d.gente.length < MINIMO) { d.rondas = null; return; }
+  const orden = await mezclar(nombres(d), crypto.randomUUID());
+  if (orden.length % 2) { d.afuera = orden.pop(); }
+  d.rondas = armarRondas(orden);
 }
+// lo que se dice en el chat después de sortear: quién queda afuera y, si el anterior vuelve a entrar, también
+const avisoAfuera = function (d, antes) {
+  const volvio = antes && antes !== d.afuera && d.rondas && nombres(d).includes(antes) ? " · vuelve a entrar @" + antes : "";
+  return volvio + (d.afuera ? " · afuera por sorteo (eran impares): @" + d.afuera : "");
+};
 
 /* Campeones de los torneos anteriores: quedan en la página aunque abra el siguiente. */
 async function anotarCampeon(guardado, t, campeon) {
@@ -153,12 +163,13 @@ async function atender(guardado, pedido, ahora) {
     const estado = d.rondas ? (campeonDe(d) ? "terminado" : "llaves") : (ahora < t.cierra ? "abierto" : "cerrado");
     return {
       estado: estado, nombre: t.nombre, fecha: t.fecha, premio: t.premio, cierra: t.cierra, empieza: t.empieza, minimo: MINIMO,
-      anotados: nombres(d), rondas: d.rondas, campeon: campeonDe(d), anteriores: anteriores
+      anotados: nombres(d), afuera: d.rondas ? d.afuera || null : null, rondas: d.rondas, campeon: campeonDe(d), anteriores: anteriores
     };
   }
 
   if (pedido.op === "anoto") {
     const yo = "@" + pedido.user;
+    if (d.rondas && d.afuera === pedido.user) { return { texto: yo + " quedaste afuera por el sorteo de impares. azmeyn.com/torneo" }; }
     if (nombres(d).includes(pedido.user)) { return { texto: yo + " ya estás anotado ✅ azmeyn.com/torneo" }; }
     if (ahora >= t.cierra || d.rondas) { return { texto: yo + " la inscripción ya cerró. Las llaves: azmeyn.com/torneo" }; }
     if (d.fuera.includes(pedido.user)) { return { texto: yo + " un mod te sacó de este torneo, hablalo con un mod" }; }
@@ -175,25 +186,28 @@ async function atender(guardado, pedido, ahora) {
     if (hayResultados(d)) { return { texto: "Ya hay partidas jugadas, no se vuelve a sortear" }; }
     if (ahora < t.cierra && pedido.extra !== "ya") { return { texto: "Las llaves salen solas a las 20:40 del día del torneo. Para sortear ahora y cerrar la inscripción: !torneo sortear ya" }; }
     if (d.gente.length < MINIMO) { return { texto: "Hacen falta al menos " + MINIMO + " anotados" }; }
+    const antes = d.afuera;
     await sortear(d);
     await guardar();
-    return { texto: "Llaves sorteadas con " + d.gente.length + " jugadores ✅ azmeyn.com/torneo" };
+    return { texto: "Llaves sorteadas con " + (d.gente.length - (d.afuera ? 1 : 0)) + " jugadores ✅" + avisoAfuera(d, antes) + " · azmeyn.com/torneo" };
   }
   if (!nick) { return ayuda; }
 
   if (accion === "sumar" || accion === "sacar") {
     const esta = nombres(d).includes(nick);
-    if (accion === "sumar" && esta) { return { texto: nick + " ya estaba anotado" }; }
+    if (accion === "sumar" && esta) { return { texto: nick + " ya estaba anotado" + (d.rondas && d.afuera === nick ? " (quedó afuera por el sorteo de impares)" : "") }; }
     if (accion === "sacar" && !esta) { return { texto: nick + " no está anotado" }; }
     if (hayResultados(d)) { return { texto: "El torneo ya empezó: el que no llega queda afuera (!torneo gana rival)" }; }
     if (accion === "sumar" && d.gente.length >= MAXIMO) { return { texto: "No entra más nadie en este torneo" }; }
-    const habia = !!d.rondas;
+    const habia = !!d.rondas, antes = d.afuera;
+    const saleElDeAfuera = habia && accion === "sacar" && d.afuera === nick;   // no estaba en las llaves: no se tocan
     d.fuera = d.fuera.filter(function (u) { return u !== nick; });
     if (accion === "sumar") { d.gente.push({ u: nick, p: "mano" }); }
     else { d.gente = d.gente.filter(function (g) { return g.u !== nick; }); d.fuera.push(nick); }
-    if (habia) { await sortear(d); }
+    if (saleElDeAfuera) { d.afuera = null; }
+    else if (habia) { await sortear(d); }
     await guardar();
-    const aviso = !habia ? "" : (d.rondas ? " · llaves rearmadas" : " · quedan menos de " + MINIMO + ": se borraron las llaves");
+    const aviso = !habia ? "" : saleElDeAfuera ? " · no estaba en las llaves, no cambian" : (d.rondas ? " · llaves rearmadas" + avisoAfuera(d, antes) : " · quedan menos de " + MINIMO + ": se borraron las llaves");
     return { texto: nick + (accion === "sumar" ? " anotado ✅" : " fuera ✅") + aviso };
   }
 
