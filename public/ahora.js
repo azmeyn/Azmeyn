@@ -175,6 +175,46 @@
   }
   function puestos(c) { return [["2.º", c.segundo], ["3.º", c.tercero], ["4.º", c.cuarto]].filter(function (p) { return p[1]; }); }
   var bajado = false;
+  /* el podio del último torneo: campeón al medio, 2.º a la izquierda y 3.º a la derecha */
+  function podio(c, cuando, lista) {
+    var caja = crear("div", "podio"), alto = crear("p", "podio-datos"), ol = crear("ol", "podio-tres"), veces = lista.filter(function (x) { return x.campeon === c.campeon; }).length;
+    if (c.foto) { var f = crear("img", "camp-fondo"); f.alt = ""; f.onerror = function () { f.remove(); }; f.src = c.foto; caja.appendChild(f); }
+    [c.nombre || "Torneo 1v1", cuando, c.jugadores && c.jugadores + " jugadores", veces > 1 && veces + " títulos"].filter(Boolean).forEach(function (x) { alto.appendChild(crear("span", "", x)); });
+    [[1, c.campeon], [2, c.segundo], [3, c.tercero]].forEach(function (p) {
+      if (!p[1]) { return; }
+      var li = crear("li", "puesto-" + p[0]), quien = crear("div", "podio-quien"), n = crear("b", "podio-nick", p[1]), base = crear("div", "podio-base");
+      n.style.setProperty("--n", Math.max(8, p[1].length));
+      base.appendChild(crear("strong", "", String(p[0]))); base.appendChild(crear("small", "", p[0] === 1 ? "Campeón" : p[0] === 2 ? "2.º puesto" : "3er puesto"));
+      quien.appendChild(foto({ campeon: p[1], foto: p[0] === 1 ? c.foto : (c.fotos || {})[p[1]] })); quien.appendChild(n);
+      li.appendChild(quien); li.appendChild(base); ol.appendChild(li);
+    });
+    caja.appendChild(alto); caja.appendChild(ol);
+    if (c.cuarto) { var q = crear("p", "podio-cuarto", "4.º "); q.appendChild(crear("b", "", c.cuarto)); caja.appendChild(q); }
+    return caja;
+  }
+  /* el año: un torneo por mes, y los 12 ganadores van al torneo de campeones (idea de Maxi, 30/12) */
+  var MESES_CAMINO = ["2026-12", "2027-01", "2027-02", "2027-03", "2027-04", "2027-05", "2027-06", "2027-07", "2027-08", "2027-09", "2027-10", "2027-11"];
+  var NOMBRE_MES = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+  function anual(lista) {
+    var sec = crear("section", "camino"), alto = crear("div", "camino-alto"), txt = crear("div"), ol = crear("ol", "camino-meses"), cuantos = 0, proximo = true;
+    MESES_CAMINO.forEach(function (m) {
+      var c = lista.filter(function (x) { return x.fecha.slice(0, 7) === m; })[0], li = crear("li"), t = crear("div");
+      t.appendChild(crear("small", "", NOMBRE_MES[Number(m.slice(5)) - 1]));
+      if (c) {
+        cuantos++; li.className = "ya"; li.appendChild(foto(c, true)); t.appendChild(crear("b", "", c.campeon));
+      } else {
+        var toca = proximo && torneo.fecha && torneo.fecha.slice(0, 7) === m;
+        li.appendChild(crear("span", "camino-num", String(MESES_CAMINO.indexOf(m) + 1)));
+        t.appendChild(crear("b", "", toca ? Number(torneo.fecha.slice(8)) + "/" + Number(m.slice(5)) : proximo ? "Próximo" : "Por jugarse"));
+        if (proximo) { li.className = "sigue"; proximo = false; }
+      }
+      li.appendChild(t); ol.appendChild(li);
+    });
+    txt.appendChild(crear("h3", "", "Camino al torneo de campeones")); txt.appendChild(crear("p", "", "Un torneo por mes. A fin de año se cruzan los 12 ganadores."));
+    var va = crear("p", "camino-va"); va.appendChild(crear("b", "", String(cuantos))); va.appendChild(doc.createTextNode(" de 12"));
+    alto.appendChild(txt); alto.appendChild(va); sec.appendChild(alto); sec.appendChild(ol);
+    return sec;
+  }
   function campeones() {
     var lista = losCampeones(), firma = JSON.stringify(lista), anio = String(enAr(Date.now()).getUTCFullYear());
     var dia = function (c) { var p = c.fecha.split("-"); return Number(p[2]) + "/" + Number(p[1]) + (p[0] === anio ? "" : "/" + p[0].slice(2)); };
@@ -183,21 +223,13 @@
       if (caja.dataset.firma === firma) { return; }
       caja.dataset.firma = firma; caja.className = "camp"; caja.textContent = "";
       if (!lista.length) { return; }
-      var c = lista[0], hoy = crear("div", "camp-hoy"), datos = crear("div", "camp-lado"), nick = crear("p", "camp-nick", c.campeon), d = crear("p", "camp-datos");
-      if (c.foto) { var f = crear("img", "camp-fondo"); f.alt = ""; f.onerror = function () { f.remove(); }; f.src = c.foto; hoy.appendChild(f); }
-      nick.style.setProperty("--n", c.campeon.length);
-      var veces = lista.filter(function (x) { return x.campeon === c.campeon; }).length;
-      if (veces > 1) { d.appendChild(crear("span", "camp-tit", veces + " títulos")); }
-      d.appendChild(crear("span", "", dia(c)));
-      if (c.jugadores) { d.appendChild(crear("span", "", c.jugadores + " jugadores")); }
-      datos.appendChild(crear("p", "camp-rot", "Último campeón")); datos.appendChild(nick); datos.appendChild(d);
-      var otros = puestos(c), podio = crear("ul", "camp-podio");
-      otros.forEach(function (p) { var li = crear("li"); li.appendChild(crear("b", "", p[0])); li.appendChild(crear("span", "", p[1])); podio.appendChild(li); });
-      if (otros.length) { datos.appendChild(podio); }
-      hoy.appendChild(foto(c)); hoy.appendChild(datos); caja.appendChild(hoy);
-      if (lista.length < 2) { return; }
+      caja.appendChild(podio(lista[0], dia(lista[0]), lista));
+      if (caja.dataset.campeones !== "podio") { caja.appendChild(anual(lista)); }
+      /* los de otras temporadas, si hay */
+      var otras = lista.slice(1).filter(function (x) { return caja.dataset.campeones === "podio" ? false : MESES_CAMINO.indexOf(x.fecha.slice(0, 7)) < 0; });
+      if (!otras.length) { return; }
       var ul = crear("ul", "camp-antes");
-      lista.slice(1).forEach(function (x) {
+      otras.forEach(function (x) {
         var li = crear("li"), t = crear("div");
         t.appendChild(crear("b", "", x.campeon)); t.appendChild(crear("small", "", [dia(x)].concat(puestos(x).map(function (p) { return p.join("\u00a0"); })).join(" · ")));
         li.appendChild(foto(x, true)); li.appendChild(t); ul.appendChild(li);

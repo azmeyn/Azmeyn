@@ -160,13 +160,12 @@ async function anotarCampeon(guardado, t, campeon, d) {
   await guardado.put("campeones", lista.slice(0, 24));
 }
 
-// Lo que se muestra de cada campeón: los otros puestos, cuántos jugaron y si se anotó desde Twitch (para su foto).
+// Lo que se muestra de cada campeón: los otros puestos, cuántos jugaron y quiénes del podio se anotaron desde Twitch (para sus fotos).
 const detalle = function (d) {
   if (!d || !campeonDe(d)) { return {}; }
-  const f = d.rondas[d.rondas.length - 1][0];
-  const quien = d.gente.find(function (g) { return g.u === f.g; });
-  return Object.assign(puestos(d), {
-    twitch: !!quien && quien.p === "twitch",
+  const p = puestos(d), podio = [campeonDe(d), p.segundo, p.tercero];
+  return Object.assign(p, {
+    twitch: d.gente.filter(function (g) { return g.p === "twitch" && podio.includes(g.u); }).map(function (g) { return g.u; }),
     jugadores: d.rondas[0].reduce(function (n, p) { return n + (p.a ? 1 : 0) + (p.b ? 1 : 0); }, 0)
   });
 };
@@ -323,10 +322,15 @@ export async function rutaTorneoMod(url, env, ay) {
 
 // La foto solo va si se anotó desde Twitch: con un nombre de Kick podría ser la de otra persona. Sin foto, sale la inicial.
 export async function ponerFotos(campeones, fotos) {
-  const de = campeones.filter(function (c) { return c.twitch; }).map(function (c) { return c.campeon; });
+  const de = campeones.reduce(function (l, c) { return l.concat(c.twitch || []); }, []);
   let caras = {};
   if (de.length && fotos) { try { caras = await fotos(Array.from(new Set(de))); } catch (e) { console.log("fotos: " + (e && e.message)); } }
-  campeones.forEach(function (c) { c.foto = (c.twitch && caras[c.campeon]) || null; delete c.twitch; });
+  campeones.forEach(function (c) {
+    c.fotos = {};
+    (c.twitch || []).forEach(function (n) { if (caras[n]) { c.fotos[n] = caras[n]; } });
+    c.foto = c.fotos[c.campeon] || null;
+    delete c.twitch;
+  });
 }
 
 export async function rutaTorneo(request, env, ctx, fotos) {
