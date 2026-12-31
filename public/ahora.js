@@ -173,6 +173,7 @@
     i.src = c.foto; s.appendChild(i);
     return s;
   }
+  function puestos(c) { return [["2.º", c.segundo], ["3.º", c.tercero], ["4.º", c.cuarto]].filter(function (p) { return p[1]; }); }
   var bajado = false;
   function campeones() {
     var lista = losCampeones(), firma = JSON.stringify(lista), anio = String(enAr(Date.now()).getUTCFullYear());
@@ -188,15 +189,17 @@
       var veces = lista.filter(function (x) { return x.campeon === c.campeon; }).length;
       if (veces > 1) { d.appendChild(crear("span", "camp-tit", veces + " títulos")); }
       d.appendChild(crear("span", "", dia(c)));
-      if (c.finalista) { d.appendChild(crear("span", "", "Final contra " + c.finalista)); }
       if (c.jugadores) { d.appendChild(crear("span", "", c.jugadores + " jugadores")); }
       datos.appendChild(crear("p", "camp-rot", "Último campeón")); datos.appendChild(nick); datos.appendChild(d);
+      var otros = puestos(c), podio = crear("ul", "camp-podio");
+      otros.forEach(function (p) { var li = crear("li"); li.appendChild(crear("b", "", p[0])); li.appendChild(crear("span", "", p[1])); podio.appendChild(li); });
+      if (otros.length) { datos.appendChild(podio); }
       hoy.appendChild(foto(c)); hoy.appendChild(datos); caja.appendChild(hoy);
       if (lista.length < 2) { return; }
       var ul = crear("ul", "camp-antes");
       lista.slice(1).forEach(function (x) {
         var li = crear("li"), t = crear("div");
-        t.appendChild(crear("b", "", x.campeon)); t.appendChild(crear("small", "", dia(x) + (x.finalista ? " · le ganó a " + x.finalista : "")));
+        t.appendChild(crear("b", "", x.campeon)); t.appendChild(crear("small", "", [dia(x)].concat(puestos(x).map(function (p) { return p.join("\u00a0"); })).join(" · ")));
         li.appendChild(foto(x, true)); li.appendChild(t); ul.appendChild(li);
       });
       caja.appendChild(ul);

@@ -14,6 +14,11 @@
 .camp-datos { display: flex; flex-wrap: wrap; gap: 8px; }
 .camp-datos span { padding: 6px 13px; border-radius: 999px; background: rgba(255,255,255,.12); font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
 .camp-datos .camp-tit { background: var(--oro); color: #241a03; font-weight: 800; }
+/* 2.º, 3.º y 4.º debajo del campeón */
+.m .camp-podio { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 18px 0 0; padding: 16px 0 0; border-top: 1px solid rgba(255,255,255,.16); list-style: none; }
+.camp-podio li { display: flex; align-items: baseline; gap: 7px; min-width: 0; margin: 0; font-size: 16px; font-weight: 600; }
+.camp-podio b { color: var(--oro); font-weight: 800; }
+.camp-podio span { min-width: 0; overflow-wrap: anywhere; }
 /* la última fila se estira: nunca queda una tarjeta suelta con un hueco al lado */
 .m .camp-antes { display: flex; flex-wrap: wrap; gap: 12px; margin: 12px 0 0; padding: 0; list-style: none; }
 .camp-antes li { flex: 1 1 calc((100% - 24px) / 3); min-width: 0; box-sizing: border-box; display: flex; align-items: center; gap: 14px; padding: 14px 16px; border: 1px solid var(--linea); border-radius: 18px; background: var(--panel); }
@@ -28,5 +33,6 @@
   .camp-hoy::before { background: linear-gradient(rgba(14,15,23,.42), rgba(14,15,23,.86) 72%); }
   .camp-hoy .camp-nick { font-size: clamp(18px, calc(172cqi / var(--n, 12)), 56px); }
   .camp-datos { justify-content: center; }
+  .m .camp-podio { flex-direction: column; align-items: center; justify-self: stretch; }
   .camp-antes li { flex-basis: 100%; }
 }

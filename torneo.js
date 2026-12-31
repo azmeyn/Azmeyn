@@ -147,29 +147,28 @@ const avisoAfuera = function (d, antes) {
   return volvio + (d.afuera ? " · afuera por sorteo (eran impares): @" + d.afuera : "");
 };
 
+const puestos = function (d) {
+  const final = d.rondas[d.rondas.length - 1][0], x = terceroDe(d);
+  return { segundo: final.g === final.a ? final.b : final.a, tercero: x ? x.g : null, cuarto: x && x.g ? (x.g === x.a ? x.b : x.a) : null };
+};
+
 /* Campeones de los torneos anteriores: quedan en la página aunque abra el siguiente. */
 async function anotarCampeon(guardado, t, campeon, d) {
   const lista = ((await guardado.get("campeones")) || []).filter(function (c) { return c.id !== t.id; });
-  if (campeon) {
-    const final = d.rondas[d.rondas.length - 1][0], x = terceroDe(d);
-    lista.push({
-      id: t.id, fecha: t.fecha, nombre: t.nombre, campeon: campeon, segundo: final.g === final.a ? final.b : final.a,
-      tercero: x ? x.g : null, cuarto: x && x.g ? (x.g === x.a ? x.b : x.a) : null
-    });
-  }
+  if (campeon) { lista.push(Object.assign({ id: t.id, fecha: t.fecha, nombre: t.nombre, campeon: campeon }, puestos(d))); }
   lista.sort(function (a, b) { return a.fecha < b.fecha ? 1 : -1; });
   await guardado.put("campeones", lista.slice(0, 24));
 }
 
-// Lo que se muestra de cada campeón: a quién le ganó la final, cuántos jugaron y si se anotó desde Twitch (para su foto).
+// Lo que se muestra de cada campeón: los otros puestos, cuántos jugaron y si se anotó desde Twitch (para su foto).
 const detalle = function (d) {
   if (!d || !campeonDe(d)) { return {}; }
   const f = d.rondas[d.rondas.length - 1][0];
   const quien = d.gente.find(function (g) { return g.u === f.g; });
-  return {
-    finalista: f.a === f.g ? f.b : f.a, twitch: !!quien && quien.p === "twitch",
+  return Object.assign(puestos(d), {
+    twitch: !!quien && quien.p === "twitch",
     jugadores: d.rondas[0].reduce(function (n, p) { return n + (p.a ? 1 : 0) + (p.b ? 1 : 0); }, 0)
-  };
+  });
 };
 // Todos los campeones, el último primero. Los detalles salen de lo guardado de cada torneo.
 async function listaCampeones(guardado) {
