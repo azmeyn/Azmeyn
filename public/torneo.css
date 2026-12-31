@@ -20,3 +20,9 @@
 .cruce p.libre { color: var(--apagado); font-weight: 400; font-style: italic; font-size: 12px; padding-block: 5px; }
 .cifra strong { display: block; margin: 6px 0 2px; font: 800 30px/1.1 "Montserrat", sans-serif; color: var(--acento); font-variant-numeric: tabular-nums; }
 @media (max-width: 700px) { .llaves { flex-direction: column; overflow: visible; } .ronda { flex: none; } .t-anotarse .btn { width: 100%; justify-content: center; } }
+/* 3er y 4to puesto: debajo de la final; con el resultado, cada nombre lleva su puesto */
+.ronda h3.t-tercero { margin: 14px 0 12px; color: #ffb27a; }
+.cruce p.puesto { display: flex; align-items: center; justify-content: space-between; gap: 8px; text-decoration: none; }
+.cruce p.puesto::after { content: attr(data-puesto); color: #ffb27a; font-weight: 800; }
+.cruce p.puesto.perdio { color: var(--texto); }
+.cruce p.puesto.perdio::after { color: var(--apagado); }

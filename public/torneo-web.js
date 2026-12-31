@@ -25,7 +25,10 @@
     var ul = $("t-anteriores");
     $("t-anteriores-caja").hidden = !lista.length;
     ul.textContent = "";
-    lista.forEach(function (c) { ul.appendChild(crear("li", "", "🏆 " + c.campeon + " · " + enArg(Date.parse(c.fecha + "T12:00:00-03:00")))); });
+    lista.forEach(function (c) { 
+      var puestos = [["2.º", c.segundo], ["3.º", c.tercero], ["4.º", c.cuarto]].filter(function (p) { return p[1]; }).map(function (p) { return " · " + p[0] + " " + p[1]; }).join("");
+      ul.appendChild(crear("li", "", "🏆 " + c.campeon + " · " + enArg(Date.parse(c.fecha + "T12:00:00-03:00")) + puestos));
+    });
   }
 
   function pintar(d) {
@@ -70,6 +73,14 @@
         cruce.appendChild(jugador(c.b, c, r === 0));
         col.appendChild(cruce);
       });
+      if (d.tercero && r === d.rondas.length - 1) {
+        var t = d.tercero, otro = crear("div", "cruce"), grupo = crear("div"), juega = [jugador(t.a, t), jugador(t.b, t)];
+        grupo.appendChild(crear("h3", "t-tercero", "3er y 4to puesto"));
+        if (t.g) { juega.forEach(function (e) { e.classList.add("puesto"); e.dataset.puesto = e.title === t.g ? "3.º" : "4.º"; }); }
+        juega.forEach(function (e) { otro.appendChild(e); });
+        grupo.appendChild(otro);
+        col.appendChild(grupo);
+      }
       llaves.appendChild(col);
     });
   }

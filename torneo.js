@@ -1,6 +1,6 @@
 /* Torneo 1v1: inscripción por chat, llaves automáticas y resultados.
      /api/anoto         -> !anoto del chat (clave; &p=kick para Kick)
-     /api/torneo-mod    -> !torneo <gana|sumar|sacar|sortear|deshacer> <nick>  (solo mods, con clave)
+     /api/torneo-mod    -> !torneo <gana|tercero|sumar|sacar|sortear|deshacer> <nick>  (solo mods, con clave)
      /api/torneo        -> estado público: anotados, llaves y campeón
    Todo se guarda en un Durable Object (clase Torneo): atiende de a un pedido, así dos cargas juntas
    no se pisan y las llaves no se pueden volver a sortear solas. Cada torneo es un registro "t:<id>".
@@ -121,6 +121,15 @@ export function deshacer(rondas, nick) {
 const hayResultados = function (d) { return !!d.rondas && d.rondas.some(function (r) { return r.some(function (p) { return p.g; }); }); };
 const nombres = function (d) { return d.gente.map(function (g) { return g.u; }); };
 const campeonDe = function (d) { return d.rondas ? d.rondas[d.rondas.length - 1][0].g : null; };
+
+/* 3er y 4to puesto (Maxi, 30/12): lo juegan los que pierden las semifinales. Va aparte de las llaves: la final no cambia. */
+export function terceroDe(d) {
+  const semis = d.rondas && d.rondas[d.rondas.length - 2];
+  if (!semis || semis.length !== 2) { return null; }
+  const pierde = function (p) { return p.g ? (p.g === p.a ? p.b : p.a) : null; };
+  const a = pierde(semis[0]), b = pierde(semis[1]);
+  return { a: a, b: b, g: a && b && (d.tercero === a || d.tercero === b) ? d.tercero : null };
+}
 const enMinuscula = function (t) { return t.nombre.replace("Torneo", "torneo"); };
 const fechaCorta = function (t) { const p = t.fecha.split("-"); return Number(p[2]) + "/" + Number(p[1]); };
 
@@ -139,9 +148,15 @@ const avisoAfuera = function (d, antes) {
 };
 
 /* Campeones de los torneos anteriores: quedan en la página aunque abra el siguiente. */
-async function anotarCampeon(guardado, t, campeon) {
+async function anotarCampeon(guardado, t, campeon, d) {
   const lista = ((await guardado.get("campeones")) || []).filter(function (c) { return c.id !== t.id; });
-  if (campeon) { lista.push({ id: t.id, fecha: t.fecha, nombre: t.nombre, campeon: campeon }); }
+  if (campeon) {
+    const final = d.rondas[d.rondas.length - 1][0], x = terceroDe(d);
+    lista.push({
+      id: t.id, fecha: t.fecha, nombre: t.nombre, campeon: campeon, segundo: final.g === final.a ? final.b : final.a,
+      tercero: x ? x.g : null, cuarto: x && x.g ? (x.g === x.a ? x.b : x.a) : null
+    });
+  }
   lista.sort(function (a, b) { return a.fecha < b.fecha ? 1 : -1; });
   await guardado.put("campeones", lista.slice(0, 24));
 }
@@ -164,7 +179,7 @@ async function atender(guardado, pedido, ahora) {
     const estado = d.rondas ? (campeonDe(d) ? "terminado" : "llaves") : (ahora < t.cierra ? "abierto" : "cerrado");
     return {
       estado: estado, nombre: t.nombre, fecha: t.fecha, premio: t.premio, cierra: t.cierra, empieza: t.empieza, minimo: MINIMO,
-      anotados: nombres(d), afuera: d.rondas ? d.afuera || null : null, rondas: d.rondas, campeon: campeonDe(d), anteriores: anteriores
+      anotados: nombres(d), afuera: d.rondas ? d.afuera || null : null, rondas: d.rondas, tercero: terceroDe(d), campeon: campeonDe(d), anteriores: anteriores
     };
   }
 
@@ -181,7 +196,7 @@ async function atender(guardado, pedido, ahora) {
   }
 
   const accion = pedido.accion, nick = pedido.nick;
-  const ayuda = { texto: "Torneo: azmeyn.com/torneo · mods: !torneo gana|sumar|sacar|deshacer nick · !torneo sortear" };
+  const ayuda = { texto: "Torneo: azmeyn.com/torneo · mods: !torneo gana|tercero|sumar|sacar|deshacer nick · !torneo sortear" };
 
   if (accion === "sortear") {
     if (hayResultados(d)) { return { texto: "Ya hay partidas jugadas, no se vuelve a sortear" }; }
@@ -212,6 +227,16 @@ async function atender(guardado, pedido, ahora) {
     return { texto: nick + (accion === "sumar" ? " anotado ✅" : " fuera ✅") + aviso };
   }
 
+  if (accion === "tercero") {
+    const x = terceroDe(d);
+    if (!x || !x.a || !x.b) { return { texto: "El 3er puesto se juega cuando terminan las dos semifinales" }; }
+    if (nick !== x.a && nick !== x.b) { return { texto: "El 3er puesto lo juegan " + x.a + " y " + x.b }; }
+    d.tercero = nick;                                    // si se cargó mal, se repite con el otro nick
+    await guardar();
+    if (campeonDe(d)) { await anotarCampeon(guardado, t, campeonDe(d), d); }
+    return { texto: "🥉 " + nick + " se queda con el 3er puesto · 4to: " + (nick === x.a ? x.b : x.a) };
+  }
+
   if (accion === "gana" || accion === "deshacer") {
     if (!d.rondas) { return { texto: "Todavía no hay llaves" }; }
     if (accion === "deshacer") {
@@ -231,7 +256,7 @@ async function atender(guardado, pedido, ahora) {
     if (!rival) { return { texto: nick + " no tiene una partida pendiente" }; }
     await guardar();
     if (campeonDe(d)) {
-      await anotarCampeon(guardado, t, campeonDe(d));
+      await anotarCampeon(guardado, t, campeonDe(d), d);
       return { texto: "🏆 " + nick + " es el campeón del " + enMinuscula(t) };
     }
     return { texto: nick + " le ganó a " + rival + " ✅ azmeyn.com/torneo" };
