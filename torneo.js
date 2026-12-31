@@ -1,5 +1,5 @@
 /* Torneo 1v1: inscripción por chat, llaves automáticas y resultados.
-     /api/anoto         -> !anoto del chat (clave; &p=kick para Kick)
+     /api/anoto         -> !participo del chat (clave; &p=kick para Kick)
      /api/torneo-mod    -> !torneo <gana|tercero|sumar|sacar|sortear|deshacer> <nick>  (solo mods, con clave)
      /api/torneo        -> estado público: anotados, llaves y campeón
    Todo se guarda en un Durable Object (clase Torneo): atiende de a un pedido, así dos cargas juntas
@@ -304,7 +304,7 @@ async function pedir(env, datos) {
 }
 
 export async function rutaAnoto(url, env, ay) {
-  if (!env.TORNEO || !env.PRESENTE_KEY) { return ay.plain("!anoto todavía no está configurado"); }
+  if (!env.TORNEO || !env.PRESENTE_KEY) { return ay.plain("!participo todavía no está configurado"); }
   const kick = url.searchParams.get("p") === "kick";
   const clave = url.searchParams.get("key");
   if (!ay.same(clave, env.PRESENTE_KEY) && !(kick && ay.same(clave, env.PRESENTE_KEY_KICK))) { return ay.plain("No autorizado", 401); }

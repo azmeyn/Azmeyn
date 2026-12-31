@@ -1,4 +1,4 @@
-/* Lo que hay ahora: el destacado de la portada y de Eventos, el comando !anoto y «Lo último».
+/* Lo que hay ahora: el destacado de la portada y de Eventos, el comando !participo y «Lo último».
    Todo sale de /api/torneo, /api/presentes y la tabla de Eventos: nadie tiene que editar la web.
    /eventos-estado.json es la única mano: {"cambios":[{"fecha":"AAAA-MM-DD","estado":"cancelado"|"pospuesto","texto":"..."}],
    "proximos":[{"cuando":"texto","que":"texto","url":"/..."}]} */
@@ -107,8 +107,8 @@
         barra.appendChild(lleno); datos.appendChild(barra);
       }
       var cmd = crear("button", "cmd");
-      cmd.type = "button"; cmd.setAttribute("data-copiar", "!anoto");
-      cmd.appendChild(crear("code", "", "!anoto")); cmd.appendChild(crear("span", "", "Copiar"));
+      cmd.type = "button"; cmd.setAttribute("data-copiar", "!participo");
+      cmd.appendChild(crear("code", "", "!participo")); cmd.appendChild(crear("span", "", "Copiar"));
       acciones.appendChild(cmd);
       acciones.appendChild(boton("Cómo anotarme", "/torneo"));
     } else if (t.estado === "cerrado") {
