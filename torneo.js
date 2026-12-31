@@ -217,6 +217,7 @@ async function atender(guardado, pedido, ahora) {
   const accion = pedido.accion, nick = pedido.nick;
   const ayuda = { texto: "Torneo: azmeyn.com/torneo · mods: !torneo gana|tercero|sumar|sacar|deshacer nick · !torneo sortear" };
 
+  if (!accion || accion === "-") { return { texto: "Torneo 1v1: azmeyn.com/torneo" }; }   // !torneo solo: sin la ayuda de los mods (Maxi, 31/12)
   if (accion === "sortear") {
     if (hayResultados(d)) { return { texto: "Ya hay partidas jugadas, no se vuelve a sortear" }; }
     if (ahora < t.cierra && pedido.extra !== "ya") { return { texto: "Las llaves salen solas a las 20:40 del día del torneo. Para sortear ahora y cerrar la inscripción: !torneo sortear ya" }; }
