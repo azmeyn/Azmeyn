@@ -6,6 +6,8 @@
    no se pisan y las llaves no se pueden volver a sortear solas. Cada torneo es un registro "t:<id>".
    Si un torneo se pasa de fecha: cambiar su fecha en FIJOS y agregarle id con la fecha vieja (no se pierden los anotados). */
 
+import { PREMIOS_TORNEO } from "./premios.js";
+
 const AR = 3 * 3600000;                 // Argentina = UTC-3, sin horario de verano
 const MINIMO = 4;
 const MAXIMO = 256;                     // tope técnico contra abusos, no es un cupo
@@ -14,9 +16,10 @@ const SORTEO_A_MANO = ["2026-12-30"];     // en estos la inscripción cierra a s
 const CIERRA_ANTES = 20 * 60000;           // la inscripción cierra 20 minutos antes de empezar (Maxi, 30/12)
 
 // Torneos con fecha propia. Después de estos, hay uno el día 15 de cada mes.
+// El premio sale de premios.js para todos; «premio» acá es solo para los ya jugados con otro.
 const FIJOS = [
   { fecha: "2026-12-30", nombre: "Torneo 1v1", premio: "1.350 RP o 10 USD" },
-  { fecha: "2027-01-30", nombre: "Torneo 1v1 de enero", premio: "1.350 RP o 10 USD" }  // enero va el 30 y no el 15 (Maxi, 29/12)
+  { fecha: "2027-01-30", nombre: "Torneo 1v1 de enero" }  // enero va el 30 y no el 15 (Maxi, 29/12)
 ];
 const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
 
@@ -24,7 +27,8 @@ function armarTorneo(fecha, nombre, premio, id) {
   const [a, m, d] = fecha.split("-").map(Number);
   const empieza = Date.UTC(a, m - 1, d, 21, 0) + AR;
   const cierra = empieza - CIERRA_ANTES;
-  return { id: id || fecha, fecha: fecha, nombre: nombre, premio: premio || null, cierra: cierra, empieza: empieza };
+  const p = PREMIOS_TORNEO["1v1"];
+  return { id: id || fecha, fecha: fecha, nombre: nombre, premio: premio || p.campeon, segundo: premio ? null : p.finalista, cierra: cierra, empieza: empieza };
 }
 
 /* El torneo vigente: se mantiene a la vista hasta un día después de empezar; después abre el siguiente. */
@@ -193,7 +197,7 @@ async function atender(guardado, pedido, ahora) {
   if (pedido.op === "estado") {
     const estado = d.rondas ? (campeonDe(d) ? "terminado" : "llaves") : (ahora < t.cierra ? "abierto" : "cerrado");
     return {
-      estado: estado, nombre: t.nombre, fecha: t.fecha, premio: t.premio, cierra: t.cierra, empieza: t.empieza, minimo: MINIMO,
+      estado: estado, nombre: t.nombre, fecha: t.fecha, premio: t.premio, segundo: t.segundo, cierra: t.cierra, empieza: t.empieza, minimo: MINIMO,
       anotados: nombres(d), afuera: d.rondas ? d.afuera || null : null, rondas: d.rondas, tercero: terceroDe(d), campeon: campeonDe(d), anteriores: anteriores, campeones: campeones
     };
   }
